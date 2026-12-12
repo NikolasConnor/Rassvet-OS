@@ -40,12 +40,14 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux-common
 
-          # Stage the boot files at the path expected by this live-build runner.
-          sudo install -d /root/isolinux
-          sudo test -s /usr/lib/ISOLINUX/isolinux.bin
-          sudo test -s /usr/lib/syslinux/modules/bios/vesamenu.c32
-          sudo install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-          sudo install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
+          # Use the bootloader templates shipped with this exact live-build
+          # version. The old default links in the chroot pointed at missing
+          # /root/isolinux files during syslinux package configuration.
+          test -d /usr/share/live/build/bootloaders/isolinux
+          rm -rf config/bootloaders
+          cp -a /usr/share/live/build/bootloaders config/bootloaders
+          test -s config/bootloaders/isolinux/isolinux.bin
+          test -s config/bootloaders/isolinux/vesamenu.c32
 
       - name: Configure live-build
         run: |
