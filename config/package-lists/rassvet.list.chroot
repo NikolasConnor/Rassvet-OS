@@ -1,0 +1,58 @@
+# Base system
+linux-image-amd64
+systemd-sysv
+systemd-timesyncd
+sudo
+locales
+keyboard-configuration
+console-setup
+dbus
+dbus-user-session
+polkitd
+
+# Live environment
+live-boot
+live-config
+live-config-systemd
+user-setup
+
+# Networking
+network-manager
+iproute2
+iputils-ping
+curl
+wget
+ca-certificates
+openssh-client
+
+# Graphics and Wayland
+weston
+wayland-protocols
+libwayland-client0
+libwayland-cursor0
+libwayland-egl1
+libwayland-server0
+mesa-utils
+fonts-dejavu-core
+
+# Qt 6 runtime and development modules
+qt6-base-dev
+qt6-declarative-dev
+qt6-wayland
+qml6-module-qtquick
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+qml6-module-qtquick-window
+qml6-module-qtqml
+qml6-module-qtqml-workerscript
+
+# Audio and utilities
+pipewire
+pipewire-pulse
+wireplumber
+alsa-utils
+nano
+less
+vim-tiny
+htop
+file
