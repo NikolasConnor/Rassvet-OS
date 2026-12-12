@@ -40,6 +40,16 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux-common
 
+          # Ubuntu's live-build package uses the obsolete Contents index URL.
+          # Debian publishes this index inside the main component directory.
+          LIVE_KERNEL_SCRIPT=/usr/lib/live/build/lb_chroot_linux-image
+          test -s "$LIVE_KERNEL_SCRIPT"
+          sudo sed -i \
+            -e 's#${LB_PARENT_MIRROR_CHROOT}/dists/${LB_PARENT_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz#${LB_PARENT_MIRROR_CHROOT}/dists/${LB_PARENT_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz#g' \
+            -e 's#${LB_MIRROR_CHROOT}/dists/${LB_DISTRIBUTION}/Contents-${LB_ARCHITECTURES}.gz#${LB_MIRROR_CHROOT}/dists/${LB_DISTRIBUTION}/main/Contents-${LB_ARCHITECTURES}.gz#g' \
+            "$LIVE_KERNEL_SCRIPT"
+          grep -F '/main/Contents-${LB_ARCHITECTURES}.gz' "$LIVE_KERNEL_SCRIPT"
+
           # Start from Debian's matching ISOLINUX menu templates.
           # Replace broken package-template symlinks with real BIOS assets:
           # Ubuntu's syslinux modules live under /usr/lib/syslinux/modules/bios.
@@ -63,7 +73,7 @@ jobs:
         run: |
           sudo lb build
           mkdir -p "$RUNNER_TEMP/rassvet-artifacts"
-          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso" \;
+          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso" \\;
           test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso"
 
       - name: Generate checksum and build metadata
