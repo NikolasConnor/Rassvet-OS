@@ -1,3 +1,4 @@
+# Rassvet OS alpha ISO build workflow
 name: Build Rassvet OS ISO
 
 on:
