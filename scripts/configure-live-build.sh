@@ -13,7 +13,7 @@ lb config \
   --linux-packages none \
   --archive-areas "main contrib non-free-firmware" \
   --security false \
-  --apt-recommends true \
+  --apt-recommends false \
   --apt-indices false \
   --memtest none \
   --iso-application "Rassvet OS" \
