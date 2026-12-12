@@ -1,0 +1,72 @@
+name: Build Rassvet OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - "scripts/**"
+      - ".github/workflows/build-iso.yml"
+      - "VERSION"
+      - "README.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rassvet-iso-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build x86_64 live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      BUILD_VERSION: 0.1.0-alpha
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install live-build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+
+      - name: Configure live-build
+        run: |
+          chmod +x scripts/configure-live-build.sh
+          chmod +x config/hooks/normal/*.hook.chroot
+          sudo scripts/configure-live-build.sh
+
+      - name: Build ISO
+        run: |
+          sudo lb build
+          mkdir -p "$RUNNER_TEMP/rassvet-artifacts"
+          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso" \;
+          test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso"
+
+      - name: Generate checksum and build metadata
+        run: |
+          cd "$RUNNER_TEMP/rassvet-artifacts"
+          sha256sum *.iso > SHA256SUMS
+          {
+            echo "Rassvet OS ${BUILD_VERSION}"
+            echo "Architecture: amd64"
+            echo "Distribution: Debian Bookworm"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Workflow run: ${GITHUB_RUN_ID}"
+            echo "Built at: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          } > BUILD-INFO.txt
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-os-0.1.0-alpha-iso
+          path: ${{ runner.temp }}/rassvet-artifacts/*
+          if-no-files-found: error
+          retention-days: 30
