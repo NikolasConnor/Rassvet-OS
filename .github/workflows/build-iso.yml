@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rassvet-iso-\${{ github.ref }}
+  group: rassvet-iso-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -57,19 +57,19 @@ jobs:
         run: |
           sudo lb build
           mkdir -p "$RUNNER_TEMP/rassvet-artifacts"
-          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-\${BUILD_VERSION}-amd64.iso" \;
-          test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-\${BUILD_VERSION}-amd64.iso"
+          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso" \;
+          test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso"
 
       - name: Generate checksum and build metadata
         run: |
           cd "$RUNNER_TEMP/rassvet-artifacts"
           sha256sum *.iso > SHA256SUMS
           {
-            echo "Rassvet OS \${BUILD_VERSION}"
+            echo "Rassvet OS ${BUILD_VERSION}"
             echo "Architecture: amd64"
             echo "Distribution: Debian Bookworm"
-            echo "Commit: \${GITHUB_SHA}"
-            echo "Workflow run: \${GITHUB_RUN_ID}"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Workflow run: ${GITHUB_RUN_ID}"
             echo "Built at: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           } > BUILD-INFO.txt
 
@@ -77,6 +77,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rassvet-os-0.1.0-alpha-iso
-          path: \${{ runner.temp }}/rassvet-artifacts/*
+          path: ${{ runner.temp }}/rassvet-artifacts/*
           if-no-files-found: error
           retention-days: 30
