@@ -40,14 +40,18 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux-common
 
-          # Copy the bootloader templates from the installed live-build
-          # package and dereference their links so every asset is present
-          # inside the project tree when live-build enters its chroot.
-          test -d /usr/share/live/build/bootloaders/isolinux
+          # Start from Debian's matching ISOLINUX menu templates.
+          # Replace broken package-template symlinks with real BIOS assets:
+          # Ubuntu's syslinux modules live under /usr/lib/syslinux/modules/bios.
           rm -rf config/bootloaders
-          cp -rL /usr/share/live/build/bootloaders config/bootloaders
+          install -d config/bootloaders/isolinux
+          cp -a /usr/share/live/build/bootloaders/isolinux/. config/bootloaders/isolinux/
+          find config/bootloaders/isolinux -maxdepth 1 -type l -delete
+          cp -a /usr/lib/ISOLINUX/. config/bootloaders/isolinux/
+          cp -a /usr/lib/syslinux/modules/bios/. config/bootloaders/isolinux/
           test -s config/bootloaders/isolinux/isolinux.bin
           test -s config/bootloaders/isolinux/vesamenu.c32
+          test -s config/bootloaders/isolinux/ldlinux.c32
 
       - name: Configure live-build
         run: |
