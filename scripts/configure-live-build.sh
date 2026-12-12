@@ -10,6 +10,7 @@ lb config \
   --architectures amd64 \
   --binary-images iso-hybrid \
   --debian-installer false \
+  --linux-flavours amd64 \
   --archive-areas "main contrib non-free-firmware" \
   --security false \
   --apt-recommends false \
