@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rassvet-iso-${{ github.ref }}
+  group: rassvet-iso-\${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -40,10 +40,12 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux-common
 
-          # live-build's binary syslinux stage expects these assets in /root/isolinux.
-          # Debian packages install them under /usr/lib, so stage them explicitly.
+          # Stage the boot files at the path expected by this live-build runner.
           sudo install -d /root/isolinux
-          ISOLINUX_BIN="$(dpkg -L isolinux | grep '/isolinux.bin
+          sudo test -s /usr/lib/ISOLINUX/isolinux.bin
+          sudo test -s /usr/lib/syslinux/modules/bios/vesamenu.c32
+          sudo install -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+          sudo install -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
 
       - name: Configure live-build
         run: |
@@ -55,19 +57,19 @@ jobs:
         run: |
           sudo lb build
           mkdir -p "$RUNNER_TEMP/rassvet-artifacts"
-          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso" \;
-          test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso"
+          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-\${BUILD_VERSION}-amd64.iso" \;
+          test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-\${BUILD_VERSION}-amd64.iso"
 
       - name: Generate checksum and build metadata
         run: |
           cd "$RUNNER_TEMP/rassvet-artifacts"
           sha256sum *.iso > SHA256SUMS
           {
-            echo "Rassvet OS ${BUILD_VERSION}"
+            echo "Rassvet OS \${BUILD_VERSION}"
             echo "Architecture: amd64"
             echo "Distribution: Debian Bookworm"
-            echo "Commit: ${GITHUB_SHA}"
-            echo "Workflow run: ${GITHUB_RUN_ID}"
+            echo "Commit: \${GITHUB_SHA}"
+            echo "Workflow run: \${GITHUB_RUN_ID}"
             echo "Built at: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           } > BUILD-INFO.txt
 
@@ -75,81 +77,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rassvet-os-0.1.0-alpha-iso
-          path: ${{ runner.temp }}/rassvet-artifacts/*
-          if-no-files-found: error
-          retention-days: 30
- | head -n 1)"
-          VESAMENU="$(dpkg -L syslinux-common | grep '/vesamenu.c32
-
-      - name: Configure live-build
-        run: |
-          chmod +x scripts/configure-live-build.sh
-          chmod +x config/hooks/normal/*.hook.chroot
-          sudo scripts/configure-live-build.sh
-
-      - name: Build ISO
-        run: |
-          sudo lb build
-          mkdir -p "$RUNNER_TEMP/rassvet-artifacts"
-          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso" \;
-          test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso"
-
-      - name: Generate checksum and build metadata
-        run: |
-          cd "$RUNNER_TEMP/rassvet-artifacts"
-          sha256sum *.iso > SHA256SUMS
-          {
-            echo "Rassvet OS ${BUILD_VERSION}"
-            echo "Architecture: amd64"
-            echo "Distribution: Debian Bookworm"
-            echo "Commit: ${GITHUB_SHA}"
-            echo "Workflow run: ${GITHUB_RUN_ID}"
-            echo "Built at: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          } > BUILD-INFO.txt
-
-      - name: Upload ISO artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: rassvet-os-0.1.0-alpha-iso
-          path: ${{ runner.temp }}/rassvet-artifacts/*
-          if-no-files-found: error
-          retention-days: 30
- | head -n 1)"
-          test -s "$ISOLINUX_BIN"
-          test -s "$VESAMENU"
-          sudo install -m 0644 "$ISOLINUX_BIN" /root/isolinux/isolinux.bin
-          sudo install -m 0644 "$VESAMENU" /root/isolinux/vesamenu.c32
-
-      - name: Configure live-build
-        run: |
-          chmod +x scripts/configure-live-build.sh
-          chmod +x config/hooks/normal/*.hook.chroot
-          sudo scripts/configure-live-build.sh
-
-      - name: Build ISO
-        run: |
-          sudo lb build
-          mkdir -p "$RUNNER_TEMP/rassvet-artifacts"
-          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso" \;
-          test -s "$RUNNER_TEMP/rassvet-artifacts/rassvet-os-${BUILD_VERSION}-amd64.iso"
-
-      - name: Generate checksum and build metadata
-        run: |
-          cd "$RUNNER_TEMP/rassvet-artifacts"
-          sha256sum *.iso > SHA256SUMS
-          {
-            echo "Rassvet OS ${BUILD_VERSION}"
-            echo "Architecture: amd64"
-            echo "Distribution: Debian Bookworm"
-            echo "Commit: ${GITHUB_SHA}"
-            echo "Workflow run: ${GITHUB_RUN_ID}"
-            echo "Built at: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          } > BUILD-INFO.txt
-
-      - name: Upload ISO artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: rassvet-os-0.1.0-alpha-iso
-          path: ${{ runner.temp }}/rassvet-artifacts/*
+          path: \${{ runner.temp }}/rassvet-artifacts/*
           if-no-files-found: error
           retention-days: 30
