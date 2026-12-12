@@ -11,6 +11,7 @@ lb config \
   --binary-images iso-hybrid \
   --debian-installer false \
   --archive-areas "main contrib non-free-firmware" \
+  --security false \
   --apt-recommends true \
   --apt-indices false \
   --memtest none \
