@@ -4,6 +4,8 @@ set -eu
 ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
+ARCHIVE_AREAS="main contrib non-free-firmware"
+
 lb config \
   --mode debian \
   --distribution bookworm \
@@ -11,7 +13,8 @@ lb config \
   --binary-images iso-hybrid \
   --debian-installer false \
   --linux-flavours amd64 \
-  --archive-areas "main contrib non-free-firmware" \
+  --archive-areas "$ARCHIVE_AREAS" \
+  --parent-archive-areas "$ARCHIVE_AREAS" \
   --security false \
   --apt-recommends false \
   --apt-indices false \
