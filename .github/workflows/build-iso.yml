@@ -38,7 +38,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-            isolinux syslinux-common cpio
+            isolinux syslinux-common syslinux-utils cpio
 
           # Ubuntu's live-build package uses the obsolete Contents index URL.
           # Debian publishes this index inside the main component directory.
