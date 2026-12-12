@@ -38,7 +38,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
-            isolinux syslinux-common
+            isolinux syslinux-common cpio
 
           # Ubuntu's live-build package uses the obsolete Contents index URL.
           # Debian publishes this index inside the main component directory.
@@ -78,6 +78,12 @@ jobs:
           test -s config/bootloaders/isolinux/isolinux.bin
           test -s config/bootloaders/isolinux/vesamenu.c32
           test -s config/bootloaders/isolinux/ldlinux.c32
+
+          # live-build's Debian mode still unconditionally extracts this
+          # gfxboot compatibility archive, but only Ubuntu mode creates it.
+          # Supply a valid empty newc archive; the build repacks the real theme.
+          (cd /tmp && printf '' | cpio --quiet -o -H newc > "$GITHUB_WORKSPACE/config/bootloaders/isolinux/bootlogo")
+          test -s config/bootloaders/isolinux/bootlogo
 
       - name: Configure live-build
         run: |
