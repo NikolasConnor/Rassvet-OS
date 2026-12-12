@@ -25,9 +25,6 @@ wget
 ca-certificates
 openssh-client
 
-# ISO bootloader assets (required when APT recommends are disabled)
-isolinux
-
 # Graphics and Wayland
 weston
 wayland-protocols
