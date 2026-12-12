@@ -1,4 +1,5 @@
 # Rassvet OS alpha ISO build workflow
+# Security repository uses the Bookworm security suite.
 name: Build Rassvet OS ISO
 
 on:
