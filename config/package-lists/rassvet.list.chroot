@@ -44,6 +44,9 @@ qml6-module-qtquick-window
 qml6-module-qtqml
 qml6-module-qtqml-workerscript
 
+# ISO finalization utility (isohybrid is required by live-build in the chroot)
+syslinux-utils
+
 # Audio and utilities
 pipewire
 pipewire-pulse
