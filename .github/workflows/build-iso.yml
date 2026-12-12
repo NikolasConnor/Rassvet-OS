@@ -40,12 +40,12 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             isolinux syslinux-common
 
-          # Use the bootloader templates shipped with this exact live-build
-          # version. The old default links in the chroot pointed at missing
-          # /root/isolinux files during syslinux package configuration.
+          # Copy the bootloader templates from the installed live-build
+          # package and dereference their links so every asset is present
+          # inside the project tree when live-build enters its chroot.
           test -d /usr/share/live/build/bootloaders/isolinux
           rm -rf config/bootloaders
-          cp -a /usr/share/live/build/bootloaders config/bootloaders
+          cp -rL /usr/share/live/build/bootloaders config/bootloaders
           test -s config/bootloaders/isolinux/isolinux.bin
           test -s config/bootloaders/isolinux/vesamenu.c32
 
