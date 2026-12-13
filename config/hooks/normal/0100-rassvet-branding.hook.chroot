@@ -68,9 +68,9 @@ update-locale LANG=ru_RU.UTF-8
 
 cat > /etc/default/keyboard <<'EOF'
 XKBMODEL="pc105"
-XKBLAYOUT="ru"
+XKBLAYOUT="us,ru"
 XKBVARIANT=""
-XKBOPTIONS=""
+XKBOPTIONS="grp:alt_shift_toggle"
 BACKSPACE="guess"
 EOF
 
