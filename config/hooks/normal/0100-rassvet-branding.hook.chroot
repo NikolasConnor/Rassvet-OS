@@ -37,9 +37,28 @@ cat > /usr/local/bin/start-rassvet <<'EOF'
 set -eu
 export XDG_SESSION_TYPE=wayland
 export QT_QPA_PLATFORM=wayland
-exec weston --log=/tmp/rassvet-weston.log
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+mkdir -p "$XDG_RUNTIME_DIR"
+chmod 0700 "$XDG_RUNTIME_DIR"
+exec weston --backend=drm-backend.so --log=/tmp/rassvet-weston.log
 EOF
 chmod 0755 /usr/local/bin/start-rassvet
+
+# The live-config user-setup component creates the "user" account at boot.
+# Autologin on tty1 and start Weston from that user's login shell.
+install -d /etc/systemd/system/getty@tty1.service.d /etc/skel
+cat > /etc/systemd/system/getty@tty1.service.d/override.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin user --noclear %I $TERM
+EOF
+cat > /etc/skel/.profile <<'EOF'
+# Start the graphical live session automatically on the first virtual console.
+if [ "$(tty 2>/dev/null)" = "/dev/tty1" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    exec /usr/local/bin/start-rassvet
+fi
+EOF
+chmod 0644 /etc/skel/.profile
 
 if ! grep -q '^ru_RU.UTF-8 UTF-8' /etc/locale.gen; then
   echo 'ru_RU.UTF-8 UTF-8' >> /etc/locale.gen
