@@ -93,6 +93,11 @@ jobs:
 
       - name: Build ISO
         run: |
+          # Chroot includes are deterministic file overlays; do not rely on hook discovery.
+          test -s config/includes.chroot/usr/lib/os-release
+          test -s config/includes.chroot/usr/local/bin/start-rassvet
+          test -s config/includes.chroot/etc/systemd/system/getty@tty1.service.d/override.conf
+          chmod 0755 config/includes.chroot/usr/local/bin/start-rassvet
           sudo lb build
           # Verify the filesystem embedded in the ISO, not merely the temporary chroot.
           chmod +x scripts/verify-live-image.sh
