@@ -88,7 +88,7 @@ jobs:
       - name: Configure live-build
         run: |
           chmod +x scripts/configure-live-build.sh
-          chmod +x config/hooks/normal/*.hook.chroot
+          chmod +x config/hooks/live/*.hook.chroot
           sudo scripts/configure-live-build.sh
 
       - name: Build ISO
