@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+export XDG_SESSION_TYPE=wayland
+export QT_QPA_PLATFORM=wayland
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+mkdir -p "$XDG_RUNTIME_DIR"
+chmod 0700 "$XDG_RUNTIME_DIR"
+exec weston --backend=drm-backend.so --log=/tmp/rassvet-weston.log
