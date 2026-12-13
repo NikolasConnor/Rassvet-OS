@@ -22,4 +22,4 @@ lb config \
   --iso-application "Rassvet OS" \
   --iso-publisher "Rassvet OS Project" \
   --iso-volume "RASSVET_0_1_ALPHA" \
-  --bootappend-live "boot=live components username=user locales=ru_RU.UTF-8 keyboard-layouts=ru"
+  --bootappend-live "boot=live components username=user locales=ru_RU.UTF-8 keyboard-layouts=us,ru"
