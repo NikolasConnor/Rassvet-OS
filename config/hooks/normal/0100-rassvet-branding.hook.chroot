@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
 
-install -d /etc/rassvet /usr/local/bin
-cat > /etc/os-release <<'EOF'
+install -d /etc/rassvet /usr/local/bin /usr/lib
+# Keep Debian's canonical os-release file branded in the actual live filesystem.
+cat > /usr/lib/os-release <<'EOF'
 NAME="Рассвет ОС"
 PRETTY_NAME="Рассвет ОС 0.1.0-alpha"
 ID=rassvet
@@ -12,6 +13,7 @@ VERSION_ID="0.1.0"
 VERSION_CODENAME=alpha
 HOME_URL="https://github.com/NikolasConnor/Rassvet-OS"
 EOF
+ln -sfn ../usr/lib/os-release /etc/os-release
 
 cat > /etc/issue <<'EOF'
 Рассвет ОС 0.1.0-alpha
