@@ -95,8 +95,6 @@ jobs:
         run: |
           sudo lb build
           # Verify the filesystem embedded in the ISO, not merely the temporary chroot.
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends squashfs-tools
           chmod +x scripts/verify-live-image.sh
           sudo scripts/verify-live-image.sh binary/live/filesystem.squashfs
           mkdir -p "$RUNNER_TEMP/rassvet-artifacts"
