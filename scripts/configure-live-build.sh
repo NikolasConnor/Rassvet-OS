@@ -12,6 +12,7 @@ lb config \
   --architectures amd64 \
   --binary-images iso-hybrid \
   --debian-installer false \
+  --init-system systemd \
   --linux-flavours amd64 \
   --archive-areas "$ARCHIVE_AREAS" \
   --parent-archive-areas "$ARCHIVE_AREAS" \
