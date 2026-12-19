@@ -90,6 +90,9 @@ jobs:
           chmod +x scripts/configure-live-build.sh
           chmod +x config/hooks/live/*.hook.chroot
           sudo scripts/configure-live-build.sh
+          # Source images are not part of this ISO; keep the optional source stage disabled.
+          grep -qx 'LB_SOURCE="false"' config/source
+          sudo lb --version
 
       - name: Build ISO
         run: |
