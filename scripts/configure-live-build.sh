@@ -7,6 +7,8 @@ cd "$ROOT_DIR"
 ARCHIVE_AREAS="main contrib non-free-firmware"
 
 lb config \
+  --ignore-system-defaults \
+  --source false \
   --mode debian \
   --distribution bookworm \
   --architectures amd64 \
