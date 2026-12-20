@@ -1,0 +1,72 @@
+name: Build Rassvet ARM64 rootfs (joyeuse)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [device/joyeuse-arm64-bringup]
+    paths:
+      - "device/joyeuse/**"
+      - ".github/workflows/build-joyeuse-rootfs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rootfs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM64 bootstrap tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends debootstrap qemu-user-static binfmt-support
+
+      - name: Bootstrap Debian Bookworm ARM64
+        run: |
+          sudo mkdir -p rootfs
+          sudo debootstrap --foreign --arch=arm64 bookworm rootfs http://deb.debian.org/debian
+          sudo install -D /usr/bin/qemu-aarch64-static rootfs/usr/bin/qemu-aarch64-static
+          sudo chroot rootfs /debootstrap/debootstrap --second-stage
+
+      - name: Install base system and graphical stack
+        run: |
+          sudo chroot rootfs /bin/bash -euxc '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              systemd-sysv systemd-timesyncd dbus dbus-user-session udev \
+              sudo locales ca-certificates iproute2 iputils-ping network-manager \
+              weston wayland-protocols qt6-wayland qml6-module-qtquick \
+              qml6-module-qtquick-controls qml6-module-qtquick-layouts \
+              pipewire wireplumber alsa-utils nano less
+            echo "rassvet-joyeuse" > /etc/hostname
+            printf "127.0.0.1 localhost\\n127.0.1.1 rassvet-joyeuse\\n" > /etc/hosts
+            ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime
+            apt-get clean
+            rm -rf /var/lib/apt/lists/* /usr/bin/qemu-aarch64-static
+          '
+
+      - name: Package ARM64 rootfs
+        run: |
+          sudo tar --numeric-owner --xattrs --acls -C rootfs -czf rassvet-joyeuse-arm64-rootfs.tar.gz .
+          sha256sum rassvet-joyeuse-arm64-rootfs.tar.gz > SHA256SUMS
+          {
+            echo "Rassvet OS ARM64 rootfs"
+            echo "Target: Xiaomi Redmi Note 9 Pro (joyeuse / miatoll family)"
+            echo "Base: Debian Bookworm arm64"
+            echo "Kernel/device tree: not included"
+            echo "Flashable image: no"
+            echo "Commit: $GITHUB_SHA"
+          } > BUILD-INFO.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-joyeuse-arm64-rootfs
+          path: |
+            rassvet-joyeuse-arm64-rootfs.tar.gz
+            SHA256SUMS
+            BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 30
