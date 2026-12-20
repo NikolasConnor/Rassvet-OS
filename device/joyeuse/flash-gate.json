@@ -25,6 +25,7 @@
   "release_gate": {
     "flashable_zip_allowed": false,
     "required": [
+      "Audit the Halium 12 miatoll candidate source and confirm explicit joyeuse support, reproducible build instructions, firmware baseline, and installer metadata",
       "Confirm exact device model and panel variant",
       "Resolve Android 12 vendor/firmware compatibility or deliberately migrate to a verified Android 10 base",
       "Build complete boot and root filesystem integration",
@@ -38,5 +39,14 @@
     "do_not_flash_current_artifacts": true,
     "do_not_erase_or_format_partitions": true,
     "do_not_lock_bootloader": true
+  },
+  "halium12_candidate": {
+    "source": "https://gitlab.com/zubozrout/xiaomi-miatoll",
+    "branch": "halium-12.0",
+    "discovery": "Community report states an Android 12 / MIUI 14 Halium 12 port exists for miatoll and is daily-drivable.",
+    "audit_status": "UNVERIFIED_SOURCE_ACCESS_AND_DEVICE_VARIANT",
+    "joyeuse_verified": false,
+    "use_for_build": false,
+    "reason": "Project visibility/source files could not be independently inspected; exact joyeuse target, installer metadata, build reproducibility, and firmware compatibility are not yet proven."
   }
 }
