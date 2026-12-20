@@ -10,7 +10,11 @@ test -s "$IMAGE_ROOT" || fail "missing live filesystem: $IMAGE_ROOT"
 
 squash_cat usr/lib/os-release | grep -qx 'ID=rassvet' || fail "Rassvet os-release branding missing"
 squash_cat usr/local/bin/start-rassvet | grep -q -- '--shell=kiosk-shell.so' || fail "Rassvet does not use the Weston kiosk shell"
-squash_cat usr/local/bin/start-rassvet | grep -q 'WAYLAND_DISPLAY' || fail "launcher does not reuse an existing Wayland session"
+squash_cat usr/local/bin/start-rassvet | grep -q -- '--no-config' || fail "Weston is not isolated from host/default configuration"
+squash_cat usr/local/bin/start-rassvet | grep -q 'WAYLAND_DISPLAY' || fail "launcher does not reuse an explicitly provided Wayland session"
+if squash_cat usr/local/bin/start-rassvet | grep -q 'for socket in'; then
+  fail "launcher must not guess Wayland sockets or attach to an unrelated desktop"
+fi
 squash_cat usr/local/bin/start-rassvet | grep -q '/usr/share/rassvet/Shell.qml' || fail "Rassvet graphical shell is not launched"
 unsquashfs -ll "$IMAGE_ROOT" usr/lib/qt6/bin/qml | grep -q 'usr/lib/qt6/bin/qml' || fail "Qt QML viewer executable missing"
 unsquashfs -ll "$IMAGE_ROOT" usr/lib/x86_64-linux-gnu/weston/kiosk-shell.so | grep -q 'kiosk-shell.so' || fail "Weston kiosk shell plugin missing"
