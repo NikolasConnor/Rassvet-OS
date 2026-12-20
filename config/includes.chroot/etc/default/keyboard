@@ -1,5 +1,5 @@
 XKBMODEL="pc105"
-XKBLAYOUT="us,ru"
+XKBLAYOUT="us"
 XKBVARIANT=""
-XKBOPTIONS="grp:alt_shift_toggle"
+XKBOPTIONS=""
 BACKSPACE="guess"
