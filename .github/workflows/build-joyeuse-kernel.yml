@@ -2,6 +2,11 @@ name: Build Rassvet Joyeuse mainline kernel
 
 on:
   workflow_dispatch:
+  push:
+    branches: [mobile/joyeuse-mainline-kernel]
+    paths:
+      - ".github/workflows/build-joyeuse-kernel.yml"
+      - "docs/mobile/joyeuse/**"
 
 permissions:
   contents: read
