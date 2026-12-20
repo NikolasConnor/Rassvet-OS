@@ -1,0 +1,10 @@
+{
+  "name": "Рассвет ОС",
+  "name_latin": "Rassvet OS",
+  "version": "0.1.0-alpha",
+  "device": "joyeuse",
+  "base": "Ubuntu Touch 24.04",
+  "hardware_layer": "Halium 12",
+  "release_status": "experimental",
+  "flashable": false
+}
