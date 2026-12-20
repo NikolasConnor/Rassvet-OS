@@ -40,6 +40,11 @@ jobs:
           if [ -f candidate/.gitlab-ci.yml ]; then
             cp candidate/.gitlab-ci.yml audit/gitlab-ci.yml
           fi
+          for path in ubports-installer/miatoll.yml docs/flash-stock-rom.md kernel-cache.sh include-rootfs.sh include-vndk-v30.sh build.sh; do
+            if [ -f "candidate/$path" ]; then
+              cp "candidate/$path" "audit/$(basename "$path")"
+            fi
+          done
           grep -RniE 'joyeuse|halium.?12|android.?12|firmware|bootimg|dtbo|recovery' candidate \
             --exclude-dir=.git > audit/COMPATIBILITY_HITS.txt || true
           test -s audit/FILE_INDEX.txt
