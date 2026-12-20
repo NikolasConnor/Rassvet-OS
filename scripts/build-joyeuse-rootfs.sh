@@ -100,7 +100,7 @@ rm -rf "$ROOTFS/var/lib/apt/lists/"* "$ROOTFS/var/cache/apt/archives/"*.deb
 find "$ROOTFS/var/log" -type f -exec sh -c ': > "$1"' _ {} \;
 
 # Sanity checks against the actual ARM64 root filesystem.
-test -x "$ROOTFS/usr/bin/systemd"
+test -x "$ROOTFS/usr/lib/systemd/systemd"
 test -x "$ROOTFS/usr/bin/weston"
 test -x "$ROOTFS/usr/lib/qt6/bin/qml"
 test -s "$ROOTFS/usr/share/rassvet/Shell.qml"
