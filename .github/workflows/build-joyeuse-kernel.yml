@@ -33,7 +33,8 @@ jobs:
         working-directory: linux
         run: |
           test -f arch/arm64/configs/sm7125.config
-          test -f arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse.dts
+          test -f arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse-huaxing.dts
+          test -f arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse-tianma.dts
           grep -q 'sm7125-xiaomi-joyeuse' arch/arm64/boot/dts/qcom/Makefile
       - name: Configure and build kernel, DTBs and modules
         working-directory: linux
