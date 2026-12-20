@@ -1,0 +1,5 @@
+NAME="Рассвет ОС"
+VERSION="0.1.0-alpha"
+DEVICE="Xiaomi Redmi Note 9 Pro Global (joyeuse)"
+BASE="Ubuntu Touch 24.04 / Halium 12"
+STATUS="Experimental device bring-up; not an independently validated release"
