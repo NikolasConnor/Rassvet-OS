@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            bc bison build-essential ca-certificates cpio flex git libelf-dev \
+            bc bison build-essential ca-certificates cpio flex git kmod libelf-dev \
             libssl-dev python3 python3-pip rsync dwarves device-tree-compiler \
             gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
       - name: Checkout SM7125 mainline kernel
@@ -47,7 +47,7 @@ jobs:
         working-directory: linux
         run: |
           make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 Image.gz dtbs modules
-      - name: Collect bring-up outputs
+      - name: Collect bring-up outputs and install modules
         working-directory: linux
         run: |
           mkdir -p ../out
@@ -56,16 +56,20 @@ jobs:
           install -m 0644 arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse-tianma.dtb ../out/
           cp .config ../out/kernel.config
           git rev-parse HEAD > ../out/kernel-commit.txt
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH=../out/modules modules_install
+          KERNEL_RELEASE="$(make -s ARCH=arm64 kernelrelease)"
+          test -d "../out/modules/lib/modules/$KERNEL_RELEASE"
           printf '%s\n' \
             'Target: Xiaomi Redmi Note 9 Pro Global (joyeuse)' \
             'SoC: Qualcomm SM7125 / Snapdragon 720G' \
-            'Contents: ARM64 Image.gz, Huaxing and Tianma DTBs, kernel config' \
+            "Kernel release: $KERNEL_RELEASE" \
+            'Contents: ARM64 Image.gz, Huaxing and Tianma DTBs, kernel config, installed modules' \
             'Bring-up artifact only; not a boot image or OrangeFox installer.' \
             > ../out/BUILD-INFO.txt
       - name: Package artifacts
         run: |
           cd out
-          sha256sum * > SHA256SUMS
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           cd ..
           tar -czf rassvet-joyeuse-kernel-bringup.tar.gz -C out .
       - name: Upload kernel artifact
