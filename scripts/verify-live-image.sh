@@ -10,6 +10,8 @@ test -s "$IMAGE_ROOT" || fail "missing live filesystem: $IMAGE_ROOT"
 
 squash_cat usr/lib/os-release | grep -qx 'ID=rassvet' || fail "Rassvet os-release branding missing"
 squash_cat usr/local/bin/start-rassvet | grep -q 'weston' || fail "start-rassvet does not invoke Weston"
+squash_cat usr/local/bin/start-rassvet | grep -q '/usr/share/rassvet/Shell.qml' || fail "Rassvet graphical shell is not launched"
+squash_cat usr/share/rassvet/Shell.qml | grep -q 'Добро пожаловать' || fail "Rassvet shell welcome screen missing"
 unsquashfs -ll "$IMAGE_ROOT" usr/local/bin/start-rassvet | grep -q 'rwx' || fail "start-rassvet is not executable"
 squash_cat etc/systemd/system/getty@tty1.service.d/override.conf | grep -q -- '--autologin user' || fail "tty1 autologin override missing"
 squash_cat etc/skel/.profile | grep -q '/usr/local/bin/start-rassvet' || fail "live user's login profile does not start Rassvet"
