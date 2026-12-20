@@ -22,3 +22,7 @@ GitHub Actions → **Build Rassvet ARM64 rootfs (joyeuse)** → Run workflow.
 Artifact: `rassvet-joyeuse-arm64-rootfs`.
 
 Архив предназначен для дальнейшей интеграции с проверенным ядром и initramfs.
+
+## Kernel bring-up target
+
+Для joyeuse сборка проверяет оба upstream-варианта панели: `sm7125-xiaomi-joyeuse-huaxing` и `sm7125-xiaomi-joyeuse-tianma`. До выбора фактической панели устройства оба DTB сохраняются отдельно; ни один из них не считается готовым к прошивке без проверки загрузки и периферии.
