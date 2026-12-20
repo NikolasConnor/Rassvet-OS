@@ -39,7 +39,6 @@ chroot "$ROOTFS" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-inst
   pipewire pipewire-pulse wireplumber alsa-utils \
   kmod udev util-linux nano less
 
-# Install the same first-party shell source used by the desktop alpha.
 install -D -m 0644 config/includes.chroot/usr/share/rassvet/Shell.qml \
   "$ROOTFS/usr/share/rassvet/Shell.qml"
 install -D -m 0755 config/includes.chroot/usr/local/bin/start-rassvet \
@@ -90,50 +89,14 @@ chroot "$ROOTFS" passwd --lock root
 chroot "$ROOTFS" systemctl enable NetworkManager
 chroot "$ROOTFS" systemctl enable systemd-timesyncd
 
-# Sanity checks against the actual ARM64 root filesystem.
+# Validate the actual ARM64 root filesystem while the emulation helper is present.
 test -x "$ROOTFS/usr/lib/systemd/systemd"
 test -x "$ROOTFS/usr/bin/weston"
 test -x "$ROOTFS/usr/lib/qt6/bin/qml"
 test -s "$ROOTFS/usr/share/rassvet/Shell.qml"
 test -s "$ROOTFS/usr/local/bin/start-rassvet"
-grep -q '^ID=rassvet
-tar --numeric-owner --xattrs --acls -C "$ROOTFS" -I 'zstd -T0 -10' \
-  -cf "$DIST/rassvet-joyeuse-rootfs-arm64.tar.zst" .
-sha256sum "$DIST/rassvet-joyeuse-rootfs-arm64.tar.zst" > "$DIST/SHA256SUMS"
-cat > "$DIST/BUILD-INFO.txt" <<EOF
-Рассвет ОС 0.1.0-alpha — ARM64 root filesystem
-Device target: Xiaomi Redmi Note 9 Pro (joyeuse), Qualcomm SM7125
-Base: Debian Bookworm arm64
-Init: systemd
-UI runtime: Qt 6 / QML / Weston
-Contents: ARM64 root filesystem and first-party Rassvet shell
-Kernel: NOT INCLUDED (separate kernel artifact)
-Initramfs: NOT INCLUDED
-Android boot image / vendor_boot / DTBO: NOT INCLUDED
-Status: ROOTFS BRING-UP ARTIFACT ONLY — NOT BOOTABLE, NOT FLASHABLE
-Do not use fastboot flash or write any device partition with this artifact.
-EOF
-echo "ARM64 ROOTFS BUILD PASSED"
- "$ROOTFS/usr/lib/os-release"
-grep -q '^LANG=ru_RU.UTF-8
-tar --numeric-owner --xattrs --acls -C "$ROOTFS" -I 'zstd -T0 -10' \
-  -cf "$DIST/rassvet-joyeuse-rootfs-arm64.tar.zst" .
-sha256sum "$DIST/rassvet-joyeuse-rootfs-arm64.tar.zst" > "$DIST/SHA256SUMS"
-cat > "$DIST/BUILD-INFO.txt" <<EOF
-Рассвет ОС 0.1.0-alpha — ARM64 root filesystem
-Device target: Xiaomi Redmi Note 9 Pro (joyeuse), Qualcomm SM7125
-Base: Debian Bookworm arm64
-Init: systemd
-UI runtime: Qt 6 / QML / Weston
-Contents: ARM64 root filesystem and first-party Rassvet shell
-Kernel: NOT INCLUDED (separate kernel artifact)
-Initramfs: NOT INCLUDED
-Android boot image / vendor_boot / DTBO: NOT INCLUDED
-Status: ROOTFS BRING-UP ARTIFACT ONLY — NOT BOOTABLE, NOT FLASHABLE
-Do not use fastboot flash or write any device partition with this artifact.
-EOF
-echo "ARM64 ROOTFS BUILD PASSED"
- "$ROOTFS/etc/default/locale"
+grep -q '^ID=rassvet$' "$ROOTFS/usr/lib/os-release"
+grep -q '^LANG=ru_RU.UTF-8$' "$ROOTFS/etc/default/locale"
 chroot "$ROOTFS" dpkg --print-architecture | grep -qx arm64
 
 # Remove build-only emulator and transient machine-specific state.
