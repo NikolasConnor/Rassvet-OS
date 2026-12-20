@@ -1,0 +1,54 @@
+name: Build Rassvet OS for joyeuse
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [architecture/joyeuse-reuse-halium]
+    paths:
+      - "device/joyeuse/build-rassvet-image.sh"
+      - "device/joyeuse/rootfs-overlay/**"
+      - ".github/workflows/build-rassvet-joyeuse.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Rassvet OS
+        uses: actions/checkout@v4
+
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends             ca-certificates curl e2fsprogs file zstd
+
+      - name: Build Rassvet image bundle
+        run: |
+          chmod +x device/joyeuse/build-rassvet-image.sh
+          device/joyeuse/build-rassvet-image.sh
+
+      - name: Validate bundle contents
+        run: |
+          cd out/joyeuse
+          test -s boot.img
+          test -s dtbo.img
+          test -s recovery.img
+          test -s ubuntu-rassvet.img.zst
+          zstd --test ubuntu-rassvet.img.zst
+          sha256sum --check SHA256SUMS
+          grep -q "NOT CLEARED FOR FLASHING" BUILD-INFO.txt
+          mkdir -p ../package
+          cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst             BUILD-INFO.txt SHA256SUMS ../package/
+          cd ../package
+          tar -czf ../../rassvet-joyeuse-integration-alpha.tar.gz .
+
+      - name: Upload experimental integration bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-joyeuse-integration-alpha
+          path: rassvet-joyeuse-integration-alpha.tar.gz
+          if-no-files-found: error
+          retention-days: 14
