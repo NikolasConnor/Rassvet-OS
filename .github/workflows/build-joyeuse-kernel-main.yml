@@ -1,0 +1,77 @@
+name: Build Rassvet joyeuse kernel
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-joyeuse-kernel-main.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ca-certificates cpio flex git libelf-dev \
+            libssl-dev python3 python3-pip rsync dwarves device-tree-compiler \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+      - name: Checkout SM7125 mainline kernel
+        uses: actions/checkout@v4
+        with:
+          repository: sm7125-mainline/linux
+          ref: linux-6.14.7
+          fetch-depth: 1
+          path: linux
+      - name: Verify joyeuse device trees
+        working-directory: linux
+        run: |
+          test -s arch/arm64/configs/sm7125.config
+          test -s arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse-huaxing.dts
+          test -s arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse-tianma.dts
+          grep -q 'sm7125-xiaomi-joyeuse-huaxing.dtb' arch/arm64/boot/dts/qcom/Makefile
+          grep -q 'sm7125-xiaomi-joyeuse-tianma.dtb' arch/arm64/boot/dts/qcom/Makefile
+      - name: Configure ARM64 kernel
+        working-directory: linux
+        run: |
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
+          ARCH=arm64 scripts/kconfig/merge_config.sh -m .config arch/arm64/configs/sm7125.config
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+      - name: Build kernel, device trees and modules
+        working-directory: linux
+        run: |
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 Image.gz dtbs modules
+      - name: Collect bring-up outputs
+        working-directory: linux
+        run: |
+          mkdir -p ../out
+          install -m 0644 arch/arm64/boot/Image.gz ../out/Image.gz
+          install -m 0644 arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse-huaxing.dtb ../out/
+          install -m 0644 arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse-tianma.dtb ../out/
+          cp .config ../out/kernel.config
+          git rev-parse HEAD > ../out/kernel-commit.txt
+          printf '%s\n' \
+            'Target: Xiaomi Redmi Note 9 Pro Global (joyeuse)' \
+            'SoC: Qualcomm SM7125 / Snapdragon 720G' \
+            'Contents: ARM64 Image.gz, Huaxing and Tianma DTBs, kernel config' \
+            'Bring-up artifact only; not a boot image or OrangeFox installer.' \
+            > ../out/BUILD-INFO.txt
+      - name: Package artifacts
+        run: |
+          cd out
+          sha256sum * > SHA256SUMS
+          cd ..
+          tar -czf rassvet-joyeuse-kernel-bringup.tar.gz -C out .
+      - name: Upload kernel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-joyeuse-kernel-bringup
+          path: rassvet-joyeuse-kernel-bringup.tar.gz
+          if-no-files-found: error
+          retention-days: 30
