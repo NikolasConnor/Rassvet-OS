@@ -1,0 +1,98 @@
+name: Build Rassvet Joyeuse mainline kernel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rassvet-joyeuse-kernel
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build SM7125 kernel and Joyeuse DTBs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ARCH: arm64
+      CROSS_COMPILE: aarch64-linux-gnu-
+      KERNEL_REF: linux-6.14.7
+    steps:
+      - name: Checkout Rassvet OS
+        uses: actions/checkout@v4
+
+      - name: Checkout SM7125 mainline kernel
+        uses: actions/checkout@v4
+        with:
+          repository: sm7125-mainline/linux
+          ref: linux-6.14.7
+          path: kernel
+          fetch-depth: 1
+
+      - name: Install kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential cpio flex gcc-aarch64-linux-gnu \
+            libelf-dev libssl-dev device-tree-compiler pahole rsync
+
+      - name: Configure ARM64 kernel
+        run: |
+          set -euxo pipefail
+          OUT="$GITHUB_WORKSPACE/out"
+          make -C kernel O="$OUT" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" defconfig
+          kernel/scripts/kconfig/merge_config.sh -m -O "$OUT" \
+            "$OUT/.config" kernel/arch/arm64/configs/sm7125.config
+          make -C kernel O="$OUT" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
+          grep -q '^CONFIG_ARCH_QCOM=y' "$OUT/.config"
+          grep -q '^CONFIG_DRM_MSM=y' "$OUT/.config"
+
+      - name: Build kernel, modules and device trees
+        run: |
+          set -euxo pipefail
+          make -C kernel O="$GITHUB_WORKSPACE/out" \
+            ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" \
+            -j"$(nproc)" Image.gz dtbs modules
+
+      - name: Stage Joyeuse outputs
+        run: |
+          set -euxo pipefail
+          OUT="$GITHUB_WORKSPACE/out"
+          DTB_DIR="$OUT/arch/arm64/boot/dts/qcom"
+          DIST="$GITHUB_WORKSPACE/dist/joyeuse"
+          mkdir -p "$DIST/dtbs" "$DIST/modules"
+          test -s "$OUT/arch/arm64/boot/Image.gz"
+          test -s "$DTB_DIR/sm7125-xiaomi-joyeuse-huaxing.dtb"
+          test -s "$DTB_DIR/sm7125-xiaomi-joyeuse-tianma.dtb"
+          cp "$OUT/arch/arm64/boot/Image.gz" "$DIST/Image.gz"
+          cp "$DTB_DIR/sm7125-xiaomi-joyeuse-huaxing.dtb" "$DIST/dtbs/"
+          cp "$DTB_DIR/sm7125-xiaomi-joyeuse-tianma.dtb" "$DIST/dtbs/"
+          make -C kernel O="$OUT" ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" \
+            INSTALL_MOD_PATH="$DIST/modules-root" modules_install
+          {
+            echo "Rassvet OS — Joyeuse kernel build"
+            echo "Device: Xiaomi Redmi Note 9 Pro Global (joyeuse)"
+            echo "SoC: Qualcomm SM7125"
+            echo "Kernel source: sm7125-mainline/linux"
+            echo "Kernel ref: $KERNEL_REF"
+            echo "Kernel commit: $(git -C kernel rev-parse HEAD)"
+            echo "Architecture: arm64"
+            echo "DTBs: Huaxing and Tianma panel variants"
+            echo "Status: KERNEL BUILD ONLY — NOT A FLASHABLE OR BOOTABLE IMAGE"
+            echo "No Android boot image, vendor firmware, initramfs, or root filesystem is included."
+            echo "Do not flash these files to a device."
+          } > "$DIST/BUILD-INFO.txt"
+          tar -C "$DIST" -czf "$GITHUB_WORKSPACE/dist/joyeuse-modules.tar.gz" modules-root
+          sha256sum "$DIST/Image.gz" "$DIST/dtbs/"*.dtb "$GITHUB_WORKSPACE/dist/joyeuse-modules.tar.gz" > "$DIST/SHA256SUMS"
+
+      - name: Upload kernel build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-joyeuse-kernel-6.14.7
+          path: |
+            dist/joyeuse/
+            dist/joyeuse-modules.tar.gz
+          if-no-files-found: error
+          retention-days: 14
