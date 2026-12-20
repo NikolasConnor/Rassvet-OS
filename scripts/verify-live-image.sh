@@ -22,6 +22,6 @@ if squash_cat var/lib/dpkg/status | grep -qE '^Package: (live-config-sysvinit|sy
   fail "unexpected SysV init package found in systemd image"
 fi
 squash_cat etc/default/locale | grep -qx 'LANG=ru_RU.UTF-8' || fail "Russian locale default missing"
-squash_cat etc/default/keyboard | grep -q 'XKBLAYOUT="us,ru"' || fail "English/Russian keyboard layout missing"
+squash_cat etc/default/keyboard | grep -qx 'XKBLAYOUT="us"' || fail "US English keyboard layout missing"
 
 echo "LIVE IMAGE VERIFICATION PASSED"
