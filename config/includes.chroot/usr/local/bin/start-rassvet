@@ -23,33 +23,22 @@ if [ ! -r "$QML_FILE" ]; then
     exit 1
 fi
 
-# Reuse the current Wayland session. Never start a second compositor
-# when the launcher is called from a terminal inside Rassvet/Weston.
-if [ -z "${WAYLAND_DISPLAY:-}" ]; then
-    for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
-        if [ -S "$socket" ]; then
-            WAYLAND_DISPLAY="${socket##*/}"
-            export WAYLAND_DISPLAY
-            break
-        fi
-    done
-fi
-
+# When called from an existing Wayland terminal, launch only the shell
+# application. Do not guess a display by scanning sockets: that can attach
+# to an unrelated/stale Weston desktop session.
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
-    case "$WAYLAND_DISPLAY" in
-        /*) WAYLAND_SOCKET="$WAYLAND_DISPLAY" ;;
-        *)  WAYLAND_SOCKET="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ;;
-    esac
-
-    if [ -S "$WAYLAND_SOCKET" ]; then
-        exec "$QML_BIN" "$QML_FILE" >>/tmp/rassvet-shell.log 2>&1
-    fi
+    exec "$QML_BIN" "$QML_FILE" >>/tmp/rassvet-shell.log 2>&1
 fi
 
-# On the login TTY, start Weston in kiosk mode and let Weston launch
-# the QML shell only after its Wayland display is ready.
-# Kiosk mode replaces the stock Weston wallpaper/desktop.
+# A login on tty1 owns the compositor. Start a clean Weston kiosk session;
+# --no-config prevents a host/default weston.ini from selecting desktop-shell.
+if [ "$(tty 2>/dev/null || true)" != "/dev/tty1" ]; then
+    echo "Рассвет: нет активного Wayland-сеанса; запуск графики разрешён только с tty1." >&2
+    exit 1
+fi
+
 exec weston \
+    --no-config \
     --backend=drm-backend.so \
     --shell=kiosk-shell.so \
     --log=/tmp/rassvet-weston.log \
