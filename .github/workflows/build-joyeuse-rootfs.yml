@@ -1,0 +1,55 @@
+name: Build Rassvet Joyeuse ARM64 rootfs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [mobile/joyeuse-mainline-kernel]
+    paths:
+      - ".github/workflows/build-joyeuse-rootfs.yml"
+      - "scripts/build-joyeuse-rootfs.sh"
+      - "config/includes.chroot/usr/share/rassvet/**"
+      - "config/includes.chroot/usr/local/bin/start-rassvet"
+      - "docs/mobile/joyeuse/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rassvet-joyeuse-rootfs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Debian ARM64 rootfs for Joyeuse
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Rassvet OS
+        uses: actions/checkout@v4
+
+      - name: Enable ARM64 emulation
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Install rootfs build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends debootstrap qemu-user-static zstd
+
+      - name: Build ARM64 root filesystem
+        run: |
+          chmod +x scripts/build-joyeuse-rootfs.sh
+          sudo --preserve-env=PWD scripts/build-joyeuse-rootfs.sh
+          test -s dist/joyeuse/rassvet-joyeuse-rootfs-arm64.tar.zst
+          test -s dist/joyeuse/SHA256SUMS
+          test -s dist/joyeuse/BUILD-INFO.txt
+
+      - name: Upload ARM64 rootfs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-joyeuse-rootfs-arm64
+          path: dist/joyeuse/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
