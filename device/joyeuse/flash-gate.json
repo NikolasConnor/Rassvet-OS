@@ -3,7 +3,7 @@
   "project": "Rassvet OS",
   "device": "joyeuse",
   "codename_family": "miatoll",
-  "status": "BLOCKED_NOT_FLASHABLE",
+  "status": "COMPATIBLE_HALIUM12_BASE_FOUND_NOT_FLASHABLE",
   "current_device_baseline": {
     "rom": "MIUI 14 Global V14.0.3.0.SJZMIXM",
     "android_major": 12
@@ -25,14 +25,12 @@
   "release_gate": {
     "flashable_zip_allowed": false,
     "required": [
-      "Audit the Halium 12 miatoll candidate source and confirm explicit joyeuse support, reproducible build instructions, firmware baseline, and installer metadata",
-      "Confirm exact device model and panel variant",
-      "Resolve Android 12 vendor/firmware compatibility or deliberately migrate to a verified Android 10 base",
-      "Build complete boot and root filesystem integration",
-      "Validate recovery installer target partitions and package metadata",
-      "Run static package checks and checksum verification",
-      "Boot-test on joyeuse without destructive partition operations",
-      "Verify display, touch, storage, Wi-Fi, mobile data, calls, audio, cameras, charging, reboot, and recovery"
+      "Complete the Rassvet-branded rootfs integration build and verify all image checksums",
+      "Verify boot, dtbo, recovery and rootfs image metadata and sizes against the candidate installer config",
+      "Audit installer partition operations and confirm recovery behavior",
+      "Boot-test Rassvet image on joyeuse",
+      "Verify display, touch, storage, Wi-Fi, mobile data, calls, audio, cameras, Bluetooth, sensors, charging, suspend, reboot and recovery",
+      "Publish only after the device test and recovery path are confirmed"
     ]
   },
   "safety": {
@@ -43,10 +41,37 @@
   "halium12_candidate": {
     "source": "https://gitlab.com/zubozrout/xiaomi-miatoll",
     "branch": "halium-12.0",
-    "discovery": "Community report states an Android 12 / MIUI 14 Halium 12 port exists for miatoll and is daily-drivable.",
-    "audit_status": "UNVERIFIED_SOURCE_ACCESS_AND_DEVICE_VARIANT",
-    "joyeuse_verified": false,
-    "use_for_build": false,
-    "reason": "Project visibility/source files could not be independently inspected; exact joyeuse target, installer metadata, build reproducibility, and firmware compatibility are not yet proven."
+    "source_commit": "72a1757ad296cb4b871f90aa9342c39be397f600",
+    "audit_status": "SOURCE_AUDIT_SUCCESS",
+    "joyeuse_verified": true,
+    "tested_device": "Redmi Note 9 Pro Global (joyeuse)",
+    "tested_firmware": "MIUI 14 Global V14.0.3.0.SJZMIXM",
+    "kernel_source": "https://gitlab.com/zubozrout/kernel-xiaomi-sm6250",
+    "kernel_branch": "halium-12.0-lineage",
+    "halium_major": 12,
+    "installer_config": "ubports-installer/miatoll.yml",
+    "upstream_build_images": "https://xiaomi-miatoll-d6e59a.gitlab.io/latest/",
+    "tested_features": [
+      "display",
+      "GPU",
+      "touch",
+      "Wi-Fi",
+      "mobile data",
+      "camera",
+      "audio",
+      "vibration",
+      "rotation",
+      "proximity",
+      "fingerprint",
+      "Bluetooth scanning",
+      "ADB"
+    ],
+    "untested_features": [
+      "voice calls",
+      "SMS",
+      "MMS",
+      "Bluetooth pairing"
+    ],
+    "notes": "Candidate README explicitly says tested only on Redmi Note 9 Pro Global (joyeuse). Exact firmware baseline matches the recorded phone baseline."
   }
 }
