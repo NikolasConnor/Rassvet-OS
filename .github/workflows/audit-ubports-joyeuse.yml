@@ -1,0 +1,58 @@
+name: Audit UBports joyeuse hardware baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [architecture/joyeuse-reuse-halium]
+    paths:
+      - ".github/workflows/audit-ubports-joyeuse.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends git ca-certificates
+      - name: Fetch UBports device port
+        run: |
+          git clone --depth 1 --branch focal \
+            https://gitlab.com/ubports/porting/community-ports/android10/xiaomi-redmi-note-9-pro/xiaomi-miatoll.git ubports-device
+          git -C ubports-device rev-parse HEAD > UBPORTS_DEVICE_COMMIT.txt
+          test -s ubports-device/deviceinfo
+          test -s ubports-device/build.sh
+          test -s ubports-device/LICENSE
+      - name: Fetch matching Halium kernel source metadata
+        run: |
+          git clone --depth 1 --branch halium-10.0-release \
+            https://gitlab.com/ubports/porting/community-ports/android10/xiaomi-redmi-note-9-pro/kernel-xiaomi-sm6250.git ubports-kernel
+          git -C ubports-kernel rev-parse HEAD > UBPORTS_KERNEL_COMMIT.txt
+          test -s ubports-kernel/arch/arm64/configs/cust_defconfig
+      - name: Collect audit snapshot
+        run: |
+          mkdir -p audit
+          cp UBPORTS_*_COMMIT.txt audit/
+          cp ubports-device/deviceinfo ubports-device/build.sh ubports-device/LICENSE audit/
+          cp ubports-device/.gitlab-ci.yml audit/ || true
+          cp ubports-kernel/arch/arm64/configs/cust_defconfig audit/
+          {
+            echo "Target: Xiaomi Redmi Note 9 Pro Global (joyeuse)"
+            echo "Device port: UBports community-ports android10 / xiaomi-miatoll"
+            echo "Device branch: focal"
+            echo "Kernel branch: halium-10.0-release"
+            echo "Purpose: source audit only; not a flashable package"
+            echo "Android base requirement: Android 10 firmware per UBports device page"
+            echo "Project phone baseline: MIUI 14 Global / Android 12; compatibility is not assumed"
+          } > audit/README.txt
+          (cd audit && sha256sum * > SHA256SUMS)
+          tar -czf rassvet-joyeuse-ubports-audit.tar.gz audit
+      - name: Upload audit snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-joyeuse-ubports-audit
+          path: rassvet-joyeuse-ubports-audit.tar.gz
+          if-no-files-found: error
+          retention-days: 30
