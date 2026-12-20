@@ -81,6 +81,9 @@ XKBOPTIONS="grp:alt_shift_toggle"
 BACKSPACE="guess"
 EOF
 
+for group in audio video render input netdev sudo; do
+  chroot "$ROOTFS" groupadd --system "$group" 2>/dev/null || true
+done
 chroot "$ROOTFS" useradd --create-home --shell /bin/bash --groups audio,video,render,input,netdev,sudo rassvet
 chroot "$ROOTFS" passwd --lock rassvet
 chroot "$ROOTFS" passwd --lock root
@@ -104,7 +107,7 @@ test -s "$ROOTFS/usr/share/rassvet/Shell.qml"
 test -s "$ROOTFS/usr/local/bin/start-rassvet"
 grep -q '^ID=rassvet$' "$ROOTFS/usr/lib/os-release"
 grep -q '^LANG=ru_RU.UTF-8$' "$ROOTFS/etc/default/locale"
-dpkg --root="$ROOTFS" --print-architecture | grep -qx arm64
+chroot "$ROOTFS" dpkg --print-architecture | grep -qx arm64
 
 tar --numeric-owner --xattrs --acls -C "$ROOTFS" -I 'zstd -T0 -10' \
   -cf "$DIST/rassvet-joyeuse-rootfs-arm64.tar.zst" .
