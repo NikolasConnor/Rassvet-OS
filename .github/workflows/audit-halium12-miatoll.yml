@@ -1,0 +1,54 @@
+name: Audit Halium 12 miatoll candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [architecture/joyeuse-reuse-halium]
+    paths:
+      - ".github/workflows/audit-halium12-miatoll.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Rassvet OS
+        uses: actions/checkout@v4
+
+      - name: Fetch candidate source
+        id: source
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p audit
+          git clone --depth 1 --branch halium-12.0 https://gitlab.com/zubozrout/xiaomi-miatoll.git candidate
+          git -C candidate rev-parse HEAD | tee audit/CANDIDATE_COMMIT.txt
+          git -C candidate remote -v > audit/REMOTES.txt
+          find candidate -maxdepth 3 -type f -not -path '*/.git/*' | sort > audit/FILE_INDEX.txt
+          if [ -f candidate/deviceinfo ]; then
+            cp candidate/deviceinfo audit/deviceinfo
+          fi
+          if [ -f candidate/README.md ]; then
+            cp candidate/README.md audit/README.md
+          fi
+          if [ -f candidate/FIRMWARE.md ]; then
+            cp candidate/FIRMWARE.md audit/FIRMWARE.md
+          fi
+          if [ -f candidate/.gitlab-ci.yml ]; then
+            cp candidate/.gitlab-ci.yml audit/gitlab-ci.yml
+          fi
+          grep -RniE 'joyeuse|halium.?12|android.?12|firmware|bootimg|dtbo|recovery' candidate \
+            --exclude-dir=.git > audit/COMPATIBILITY_HITS.txt || true
+          test -s audit/FILE_INDEX.txt
+          tar -czf rassvet-halium12-candidate-audit.tar.gz -C audit .
+
+      - name: Upload candidate audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-halium12-candidate-audit
+          path: rassvet-halium12-candidate-audit.tar.gz
+          if-no-files-found: error
+          retention-days: 30
