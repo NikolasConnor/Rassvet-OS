@@ -4,35 +4,54 @@ set -eu
 export XDG_SESSION_TYPE=wayland
 export QT_QPA_PLATFORM=wayland
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-mkdir -p "$XDG_RUNTIME_DIR"
-chmod 0700 "$XDG_RUNTIME_DIR"
 
-# Start the compositor first, then launch the native Qt Quick shell inside it.
-weston --backend=drm-backend.so --log=/tmp/rassvet-weston.log >/tmp/rassvet-weston-console.log 2>&1 &
-WESTON_PID=$!
-
-attempt=0
-while [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ] && [ "$attempt" -lt 20 ]; do
-    if ! kill -0 "$WESTON_PID" 2>/dev/null; then
-        cat /tmp/rassvet-weston-console.log >&2 || true
-        wait "$WESTON_PID" || true
-        exit 1
-    fi
-    attempt=$((attempt + 1))
-    sleep 1
-done
-
-if [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ]; then
-    echo "Рассвет: Wayland не создал сокет wayland-0" >&2
-    cat /tmp/rassvet-weston.log >&2 || true
-    exit 1
+if [ ! -d "$XDG_RUNTIME_DIR" ]; then
+    mkdir -p "$XDG_RUNTIME_DIR"
+    chmod 0700 "$XDG_RUNTIME_DIR"
 fi
 
-export WAYLAND_DISPLAY=wayland-0
 QML_BIN="/usr/lib/qt6/bin/qml"
+QML_FILE="/usr/share/rassvet/Shell.qml"
+
 if [ ! -x "$QML_BIN" ]; then
     echo "Рассвет: не найден Qt QML runtime: $QML_BIN" >&2
     exit 1
 fi
 
-exec "$QML_BIN" /usr/share/rassvet/Shell.qml >>/tmp/rassvet-shell.log 2>&1
+if [ ! -r "$QML_FILE" ]; then
+    echo "Рассвет: не найден файл оболочки: $QML_FILE" >&2
+    exit 1
+fi
+
+# Reuse the current Wayland session. Never start a second compositor
+# when the launcher is called from a terminal inside Rassvet/Weston.
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+        if [ -S "$socket" ]; then
+            WAYLAND_DISPLAY="${socket##*/}"
+            export WAYLAND_DISPLAY
+            break
+        fi
+    done
+fi
+
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    case "$WAYLAND_DISPLAY" in
+        /*) WAYLAND_SOCKET="$WAYLAND_DISPLAY" ;;
+        *)  WAYLAND_SOCKET="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ;;
+    esac
+
+    if [ -S "$WAYLAND_SOCKET" ]; then
+        exec "$QML_BIN" "$QML_FILE" >>/tmp/rassvet-shell.log 2>&1
+    fi
+fi
+
+# On the login TTY, start Weston in kiosk mode and let Weston launch
+# the QML shell only after its Wayland display is ready.
+# Kiosk mode replaces the stock Weston wallpaper/desktop.
+exec weston \
+    --backend=drm-backend.so \
+    --shell=kiosk-shell.so \
+    --log=/tmp/rassvet-weston.log \
+    -- "$QML_BIN" "$QML_FILE" \
+    >>/tmp/rassvet-session.log 2>&1
