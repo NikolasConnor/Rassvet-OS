@@ -29,10 +29,10 @@ if [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ]; then
 fi
 
 export WAYLAND_DISPLAY=wayland-0
-QML_BIN="$(command -v qml || command -v qml6 || true)"
+QML_BIN="$(command -v qml || true)"
 if [ -z "$QML_BIN" ]; then
     echo "Рассвет: не найден Qt QML runtime" >&2
     exit 1
 fi
 
-exec "$QML_BIN" /usr/share/rassvet/Shell.qml
+exec "$QML_BIN" /usr/share/rassvet/Shell.qml >>/tmp/rassvet-shell.log 2>&1
