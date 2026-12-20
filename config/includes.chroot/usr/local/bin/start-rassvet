@@ -1,8 +1,38 @@
 #!/bin/sh
 set -eu
+
 export XDG_SESSION_TYPE=wayland
 export QT_QPA_PLATFORM=wayland
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 0700 "$XDG_RUNTIME_DIR"
-exec weston --backend=drm-backend.so --log=/tmp/rassvet-weston.log
+
+# Start the compositor first, then launch the native Qt Quick shell inside it.
+weston --backend=drm-backend.so --log=/tmp/rassvet-weston.log >/tmp/rassvet-weston-console.log 2>&1 &
+WESTON_PID=$!
+
+attempt=0
+while [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ] && [ "$attempt" -lt 20 ]; do
+    if ! kill -0 "$WESTON_PID" 2>/dev/null; then
+        cat /tmp/rassvet-weston-console.log >&2 || true
+        wait "$WESTON_PID" || true
+        exit 1
+    fi
+    attempt=$((attempt + 1))
+    sleep 1
+done
+
+if [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ]; then
+    echo "Рассвет: Wayland не создал сокет wayland-0" >&2
+    cat /tmp/rassvet-weston.log >&2 || true
+    exit 1
+fi
+
+export WAYLAND_DISPLAY=wayland-0
+QML_BIN="$(command -v qml || command -v qml6 || true)"
+if [ -z "$QML_BIN" ]; then
+    echo "Рассвет: не найден Qt QML runtime" >&2
+    exit 1
+fi
+
+exec "$QML_BIN" /usr/share/rassvet/Shell.qml
