@@ -29,9 +29,9 @@ if [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ]; then
 fi
 
 export WAYLAND_DISPLAY=wayland-0
-QML_BIN="$(command -v qml || true)"
-if [ -z "$QML_BIN" ]; then
-    echo "Рассвет: не найден Qt QML runtime" >&2
+QML_BIN="/usr/lib/qt6/bin/qml"
+if [ ! -x "$QML_BIN" ]; then
+    echo "Рассвет: не найден Qt QML runtime: $QML_BIN" >&2
     exit 1
 fi
 
