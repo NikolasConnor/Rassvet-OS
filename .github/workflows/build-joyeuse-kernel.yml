@@ -1,0 +1,72 @@
+name: Build Rassvet kernel for joyeuse
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [device/joyeuse-arm64-bringup]
+    paths:
+      - ".github/workflows/build-joyeuse-kernel.yml"
+      - "device/joyeuse/**"
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Install cross-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ca-certificates cpio flex git libelf-dev \
+            libssl-dev python3 python3-pip rsync dwarves device-tree-compiler \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+      - name: Checkout mainline SM7125 kernel
+        uses: actions/checkout@v4
+        with:
+          repository: sm7125-mainline/linux
+          fetch-depth: 1
+          path: linux
+      - name: Verify joyeuse DTS and kernel config
+        working-directory: linux
+        run: |
+          test -f arch/arm64/configs/sm7125.config
+          test -f arch/arm64/boot/dts/qcom/sm7125-xiaomi-joyeuse.dts
+          grep -q 'sm7125-xiaomi-joyeuse' arch/arm64/boot/dts/qcom/Makefile
+      - name: Configure and build kernel, DTBs and modules
+        working-directory: linux
+        run: |
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig sm7125.config
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 Image.gz dtbs modules
+      - name: Collect joyeuse outputs
+        working-directory: linux
+        run: |
+          mkdir -p ../out
+          install -m 0644 arch/arm64/boot/Image.gz ../out/Image.gz
+          find arch/arm64/boot/dts/qcom -maxdepth 1 -type f \
+            \( -name 'sm7125-xiaomi-joyeuse*.dtb' -o -name 'sm7125-xiaomi-miatoll*.dtb' \) \
+            -exec cp -v {} ../out/ \;
+          test -s ../out/Image.gz
+          test -n "$(find ../out -name '*.dtb' -print -quit)"
+          cp .config ../out/kernel.config
+          git rev-parse HEAD > ../out/kernel-commit.txt
+          printf '%s\n' \
+            'Target: Redmi Note 9 Pro Global (joyeuse)' \
+            'SoC: Qualcomm SM7125 / Snapdragon 720G' \
+            'Contents: mainline kernel Image.gz, matching SM7125 DTBs, config' \
+            'NOT a recovery installer; NOT a boot.img; NOT safe to flash directly.' \
+            > ../out/BUILD-INFO.txt
+      - name: Package kernel bring-up artifacts
+        run: |
+          cd out
+          sha256sum * > SHA256SUMS
+          cd ..
+          tar -czf rassvet-joyeuse-kernel-bringup.tar.gz -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rassvet-joyeuse-kernel-bringup
+          path: rassvet-joyeuse-kernel-bringup.tar.gz
+          if-no-files-found: error
+          retention-days: 30
