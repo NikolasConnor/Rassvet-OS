@@ -45,6 +45,8 @@ jobs:
           mkdir -p ../package
           cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst             IMAGE-METADATA.txt BUILD-INFO.txt SHA256SUMS ../package/
           cd ../package
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --check SHA256SUMS
           tar -czf ../../rassvet-joyeuse-integration-alpha.tar.gz .
 
       - name: Upload experimental integration bundle
