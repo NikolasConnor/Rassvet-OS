@@ -21,6 +21,18 @@ The existing Rassvet integration artifact is **not** an installer:
 - the archive has no installer config, no OTA metadata, and no supported recovery updater;
 - the current bundle must not be flashed.
 
+## Rassvet identity layer
+
+The current mobile alpha now applies a Rassvet-specific identity layer to the root filesystem:
+
+- human-facing `/etc/os-release` values identify the system as **Рассвет ОС 0.1.0-alpha**;
+- `/etc/issue`, `/etc/issue.net`, and the login message show the Rassvet name;
+- `rassvet-about` reports the Rassvet release and its hardware base;
+- the Rassvet mark and a dedicated Russian-language wallpaper are installed;
+- a first-boot systemd unit compiles the default wallpaper settings before the graphical session.
+
+The machine-readable `ID=ubuntu` is deliberately preserved because the Halium/Ubuntu Touch base and its tools depend on it. The current graphical shell is still Lomiri; this alpha is a Rassvet-branded mobile distribution on the audited Halium 12 base, not yet a separately developed shell. The wallpaper and OS identity are real rootfs changes, not just labels in the build archive.
+
 ## Requirements before publishing an installer
 
 1. Pin the exact Halium 12 source commit and all image URLs.
