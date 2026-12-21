@@ -11,6 +11,7 @@ command -v e2fsck >/dev/null
 command -v dumpe2fs >/dev/null
 command -v mount >/dev/null
 command -v sha256sum >/dev/null
+command -v zip >/dev/null
 mkdir -p "$OUT"
 cd "$OUT"
 for image in boot.img dtbo.img recovery.img ubuntu.img.zst; do
@@ -55,8 +56,15 @@ cleanup
 trap - EXIT
 sudo e2fsck -fn ubuntu.img
 zstd --threads=0 -6 --force ubuntu.img -o ubuntu-rassvet.img.zst
+# UBports Installer's core:unpack extracts ZIP archives through its bundled
+# 7zip runtime. Do not feed the .zst stream to core:unpack: its bundled 7za
+# format support is not guaranteed to include standalone Zstandard streams.
+cp --reflink=auto ubuntu.img system.img
+zip -1 -q rassvet-system.zip system.img
+unzip -t rassvet-system.zip
+test "$(unzip -Z1 rassvet-system.zip)" = "system.img"
 rm -rf rootfs
-rm -f ubuntu.img
+rm -f ubuntu.img system.img
 cat > BUILD-INFO.txt <<EOF
 Рассвет ОС $VERSION — joyeuse
 Human-facing OS identity: Рассвет ОС (os-release NAME/PRETTY_NAME, issue, motd, rassvet-about)
@@ -64,7 +72,7 @@ Hardware base: Halium 12 community port for Xiaomi Redmi Note 9 Pro Global
 Userspace compatibility base: Ubuntu Touch 24.04
 Ubuntu machine ID remains ubuntu for platform compatibility
 Upstream image source: $BASE_URL
-Images: boot.img, dtbo.img, recovery.img, ubuntu-rassvet.img.zst
+Images: boot.img, dtbo.img, recovery.img, ubuntu-rassvet.img.zst, rassvet-system.zip (contains system.img)
 Rassvet identity overlay: applied
 Status: EXPERIMENTAL / NOT CLEARED FOR FLASHING
 The first phone boot is not yet proven; this bundle is not an independently validated mobile OS release.
