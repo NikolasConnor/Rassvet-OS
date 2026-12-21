@@ -43,7 +43,20 @@
       "SMS and MMS need independent verification",
       "Bluetooth pairing needs independent verification"
     ],
-    "notes": "The upstream Halium 12 port is a candidate hardware base, not a Rassvet release. The recorded MIUI firmware baseline matches the tested firmware stated by the upstream maintainer."
+    "notes": "The upstream Halium 12 port is a candidate hardware base, not a Rassvet release. The recorded MIUI firmware baseline matches the tested firmware stated by the upstream maintainer.",
+    "installer_config_review": {
+      "path": "ubports-installer/miatoll.yml",
+      "source_commit": "72a1757ad296cb4b871f90aa9342c39be397f600",
+      "reviewed_on": "2026-12-21",
+      "result": "UPSTREAM_SEQUENCE_AUDITED_RASSVET_ADAPTATION_NOT_VALIDATED",
+      "destructive_steps": [
+        "format userdata as ext4 when wipe=true",
+        "delete logical partition product when partition=true",
+        "resize logical partition system to 4718592000 bytes when partition=true"
+      ],
+      "delivery_model": "systemimage:install against the upstream update server; current Rassvet archive is not wired to a Rassvet systemimage channel",
+      "report": "docs/HALIUM12_INSTALLER_AUDIT.md"
+    }
   },
   "rassvet_integration": {
     "status": "BRANDED_ROOTFS_BUNDLE_BUILT_NOT_DEVICE_TESTED",
@@ -58,12 +71,13 @@
     "flashable_zip_allowed": false,
     "installer_release_allowed": false,
     "required": [
-      "Retrieve and review the exact Halium 12 installer config at the pinned source commit",
+      "Implement a Rassvet-owned systemimage/update channel or another audited Rassvet-specific rootfs installation mechanism",
       "Pin immutable download URLs and SHA-256 checksums for every installer payload",
       "Verify raw rootfs image filesystem, byte size, and fit against the target logical partition",
       "Validate the adapted installer YAML against the current UBports Installer v2 schema",
-      "Audit every destructive action and verify exact action order against the upstream Halium 12 installer",
+      "Audit every destructive action and verify exact action order against the pinned upstream Halium 12 installer",
       "Run automated device-alias, firmware-baseline, checksum, URL-immutability, and partition-size checks",
+      "Prepare and verify a matching stock MIUI 14 rollback package",
       "Perform a real-device installation and boot test on joyeuse",
       "Verify recovery and rollback to the matching stock MIUI firmware",
       "Test display, touch, storage, Wi-Fi, mobile data, calls, SMS, audio, cameras, Bluetooth, sensors, charging, suspend, and reboot"
