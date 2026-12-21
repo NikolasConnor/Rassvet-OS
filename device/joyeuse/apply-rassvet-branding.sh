@@ -26,7 +26,24 @@ picture-uri-dark='file:///usr/share/backgrounds/rassvet/rassvet-wallpaper.svg'
 picture-options='zoom'
 EOF
 if [ -x "$ROOTFS/usr/bin/dconf" ]; then
-  chroot "$ROOTFS" /usr/bin/dconf update
+  mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants"
+  cat > "$ROOTFS/etc/systemd/system/rassvet-dconf-update.service" <<'EOF'
+[Unit]
+Description=Compile Рассвет ОС desktop defaults
+After=local-fs.target
+Before=graphical.target
+ConditionPathExists=/etc/dconf/db/local.d/00-rassvet
+ConditionPathExists=/usr/bin/dconf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/dconf update
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  ln -sfn ../rassvet-dconf-update.service "$ROOTFS/etc/systemd/system/multi-user.target.wants/rassvet-dconf-update.service"
 fi
 
 # Preserve Ubuntu's machine-readable ID for Halium and package compatibility.
