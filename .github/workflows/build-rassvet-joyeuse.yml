@@ -6,7 +6,9 @@ on:
     branches: [architecture/joyeuse-reuse-halium]
     paths:
       - "device/joyeuse/build-rassvet-image.sh"
+      - "device/joyeuse/apply-rassvet-branding.sh"
       - "device/joyeuse/rootfs-overlay/**"
+      - "device/joyeuse/tests/**"
       - ".github/workflows/build-rassvet-joyeuse.yml"
 
 permissions:
@@ -23,12 +25,15 @@ jobs:
       - name: Install image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends             ca-certificates curl e2fsprogs file zstd
+          sudo apt-get install -y --no-install-recommends ca-certificates curl e2fsprogs file zstd
+
+      - name: Test Rassvet identity overlay
+        run: |
+          bash device/joyeuse/tests/test-branding.sh
 
       - name: Build Rassvet image bundle
         run: |
-          chmod +x device/joyeuse/build-rassvet-image.sh
-          device/joyeuse/build-rassvet-image.sh
+          bash device/joyeuse/build-rassvet-image.sh
 
       - name: Validate bundle contents
         run: |
@@ -41,9 +46,10 @@ jobs:
           grep -q 'Target system partition: 4718592000 bytes' IMAGE-METADATA.txt
           zstd --test ubuntu-rassvet.img.zst
           sha256sum --check SHA256SUMS
+          grep -q "Human-facing OS identity: Рассвет ОС" BUILD-INFO.txt
           grep -q "NOT CLEARED FOR FLASHING" BUILD-INFO.txt
           mkdir -p ../package
-          cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst             IMAGE-METADATA.txt BUILD-INFO.txt SHA256SUMS ../package/
+          cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst IMAGE-METADATA.txt BUILD-INFO.txt SHA256SUMS ../package/
           cd ../package
           find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum --check SHA256SUMS
