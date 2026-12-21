@@ -33,6 +33,10 @@ The current mobile alpha now applies a Rassvet-specific identity layer to the ro
 
 The machine-readable `ID=ubuntu` is deliberately preserved because the Halium/Ubuntu Touch base and its tools depend on it. The current graphical shell is still Lomiri; this alpha is a Rassvet-branded mobile distribution on the audited Halium 12 base, not yet a separately developed shell. The wallpaper and OS identity are real rootfs changes, not just labels in the build archive.
 
+## Current installer design
+
+The current design investigation prefers a Rassvet-owned direct-image path using the UBports Installer v2 `fastboot:flash` action. The existing `systemimage:install` action is not a local-file installer and cannot install this bundle by YAML-only changes. The design is documented in [`docs/RASSVET_JOYEUSE_INSTALLER_DESIGN.md`](../../../docs/RASSVET_JOYEUSE_INSTALLER_DESIGN.md). This route remains unvalidated; no installer YAML or flashing script is approved.
+
 ## Requirements before publishing an installer
 
 1. Pin the exact Halium 12 source commit and all image URLs.
