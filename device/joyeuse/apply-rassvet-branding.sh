@@ -25,8 +25,8 @@ picture-uri='file:///usr/share/backgrounds/rassvet/rassvet-wallpaper.svg'
 picture-uri-dark='file:///usr/share/backgrounds/rassvet/rassvet-wallpaper.svg'
 picture-options='zoom'
 EOF
-if command -v dconf >/dev/null 2>&1; then
-  dconf update --system "$ROOTFS/etc/dconf/db" 2>/dev/null || chroot "$ROOTFS" dconf update
+if [ -x "$ROOTFS/usr/bin/dconf" ]; then
+  chroot "$ROOTFS" /usr/bin/dconf update
 fi
 awk -v name='NAME="Рассвет ОС"' -v pretty="PRETTY_NAME=\\"Рассвет ОС $VERSION (Ubuntu Touch 24.04 / Halium 12)\\"" -v version="VERSION=\\"Рассвет ОС $VERSION\\"" '
   /^NAME=/ { print name; seen_name=1; next }
