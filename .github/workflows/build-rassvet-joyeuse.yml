@@ -11,6 +11,10 @@ on:
       - "device/joyeuse/tests/**"
       - ".github/workflows/build-rassvet-joyeuse.yml"
 
+concurrency:
+  group: rassvet-joyeuse-build
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
