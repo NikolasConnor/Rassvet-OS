@@ -1,38 +1,25 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
-ROOTFS="${1:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
-VERSION="${2:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
-DEVICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
+ROOTFS="\${1:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
+VERSION="\${2:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
+DEVICE_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
 test -d "$ROOTFS/etc"
 test -f "$ROOTFS/etc/os-release"
-
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/etc/rassvet-release" "$ROOTFS/etc/rassvet-release"
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/brand.json" "$ROOTFS/usr/share/rassvet/brand.json"
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/rassvet-mark.svg" "$ROOTFS/usr/share/rassvet/rassvet-mark.svg"
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/IDENTITY.txt" "$ROOTFS/usr/share/rassvet/IDENTITY.txt"
-
-# Keep Ubuntu's machine-readable ID and release metadata for Halium/OTA compatibility.
-# Change only the human-facing distribution name.
-awk -v name='NAME="Рассвет ОС"' \
-    -v pretty="PRETTY_NAME=\"Рассвет ОС $VERSION (Ubuntu Touch 24.04 / Halium 12)\"" \
-    -v version="VERSION=\"Рассвет ОС $VERSION\"" '
+awk -v name='NAME="Рассвет ОС"' -v pretty="PRETTY_NAME=\\"Рассвет ОС $VERSION (Ubuntu Touch 24.04 / Halium 12)\\"" -v version="VERSION=\\"Рассвет ОС $VERSION\\"" '
   /^NAME=/ { print name; seen_name=1; next }
   /^PRETTY_NAME=/ { print pretty; seen_pretty=1; next }
   /^VERSION=/ { print version; seen_version=1; next }
   { print }
-  END {
-    if (!seen_name) print name
-    if (!seen_pretty) print pretty
-    if (!seen_version) print version
-  }
+  END { if (!seen_name) print name; if (!seen_pretty) print pretty; if (!seen_version) print version }
 ' "$ROOTFS/etc/os-release" > "$ROOTFS/etc/os-release.rassvet"
 cat "$ROOTFS/etc/os-release.rassvet" > "$ROOTFS/etc/os-release"
 rm "$ROOTFS/etc/os-release.rassvet"
-
 if [ -f "$ROOTFS/etc/lsb-release" ]; then
-  awk -v desc="DISTRIB_DESCRIPTION=\"Рассвет ОС $VERSION\"" '
+  awk -v desc="DISTRIB_DESCRIPTION=\\"Рассвет ОС $VERSION\\"" '
     /^DISTRIB_DESCRIPTION=/ { print desc; seen=1; next }
     { print }
     END { if (!seen) print desc }
@@ -40,7 +27,6 @@ if [ -f "$ROOTFS/etc/lsb-release" ]; then
   cat "$ROOTFS/etc/lsb-release.rassvet" > "$ROOTFS/etc/lsb-release"
   rm "$ROOTFS/etc/lsb-release.rassvet"
 fi
-
 install -D -m 0644 /dev/stdin "$ROOTFS/etc/issue" <<EOF
 Рассвет ОС $VERSION
 Xiaomi Redmi Note 9 Pro Global (joyeuse)
@@ -52,13 +38,11 @@ install -D -m 0644 /dev/stdin "$ROOTFS/etc/motd.d/10-rassvet" <<EOF
 Рассвет ОС $VERSION
 Мобильная система для Xiaomi Redmi Note 9 Pro (joyeuse).
 EOF
-
 install -D -m 0755 /dev/stdin "$ROOTFS/usr/local/bin/rassvet-about" <<'EOF'
 #!/bin/sh
-printf '%s\\n' 'Рассвет ОС'
+printf '%s\n' 'Рассвет ОС'
 cat /etc/rassvet-release
-printf '\\n%s\\n' 'Аппаратная платформа: Halium 12'
-printf '%s\\n' 'Пользовательская среда: Ubuntu Touch 24.04'
+printf '\n%s\n' 'Аппаратная платформа: Halium 12'
+printf '%s\n' 'Пользовательская среда: Ubuntu Touch 24.04'
 EOF
-
-printf 'Rassvet OS %s identity overlay applied. Ubuntu compatibility ID remains unchanged.\\n' "$VERSION"
+printf 'Rassvet OS %s identity overlay applied. Ubuntu compatibility ID remains unchanged.\n' "$VERSION"
