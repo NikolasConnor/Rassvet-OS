@@ -10,6 +10,7 @@ VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
 command -v curl >/dev/null
 command -v zstd >/dev/null
 command -v e2fsck >/dev/null
+command -v dumpe2fs >/dev/null
 command -v mount >/dev/null
 command -v sha256sum >/dev/null
 
@@ -26,6 +27,28 @@ done
 zstd --test ubuntu.img.zst
 zstd --decompress --force ubuntu.img.zst -o ubuntu.img
 test -s ubuntu.img
+
+# The audited Halium 12 installer resizes the system logical partition to 4,718,592,000 bytes.
+# Override only when a separately audited installer revision changes this target.
+TARGET_SYSTEM_BYTES="${RASSVET_SYSTEM_PARTITION_BYTES:-4718592000}"
+RAW_IMAGE_BYTES="$(stat -c '%s' ubuntu.img)"
+FS_HEADER="$(sudo dumpe2fs -h ubuntu.img 2>/dev/null)"
+FS_BLOCK_SIZE="$(printf '%s\\n' "$FS_HEADER" | awk -F: '/^Block size:/ {gsub(/ /,"",$2); print $2}')"
+FS_BLOCK_COUNT="$(printf '%s\\n' "$FS_HEADER" | awk -F: '/^Block count:/ {gsub(/ /,"",$2); print $2}')"
+FS_UUID="$(printf '%s\\n' "$FS_HEADER" | awk -F: '/^Filesystem UUID:/ {sub(/^[ \\t]+/,"",$2); print $2}')"
+test -n "$FS_BLOCK_SIZE"
+test -n "$FS_BLOCK_COUNT"
+FS_BYTES="$((FS_BLOCK_SIZE * FS_BLOCK_COUNT))"
+if (( RAW_IMAGE_BYTES > TARGET_SYSTEM_BYTES || FS_BYTES > TARGET_SYSTEM_BYTES )); then
+  echo "ERROR: ubuntu.img does not fit audited system partition." >&2
+  echo "raw image: $RAW_IMAGE_BYTES bytes; filesystem: $FS_BYTES bytes; target: $TARGET_SYSTEM_BYTES bytes" >&2
+  exit 1
+fi
+printf 'Raw image: %s bytes\\nFilesystem: %s bytes (%s x %s)\\nTarget system partition: %s bytes\\n' \
+  "$RAW_IMAGE_BYTES" "$FS_BYTES" "$FS_BLOCK_COUNT" "$FS_BLOCK_SIZE" "$TARGET_SYSTEM_BYTES" \
+  | tee IMAGE-METADATA.txt
+printf 'Filesystem UUID: %s\\n' "$FS_UUID" >> IMAGE-METADATA.txt
+
 file ubuntu.img | grep -qiE 'ext[234] filesystem|Linux.*filesystem'
 
 mkdir -p rootfs
