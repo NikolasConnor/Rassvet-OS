@@ -1,42 +1,13 @@
 {
-  "schema": 1,
+  "schema": 2,
   "project": "Rassvet OS",
   "device": "joyeuse",
   "codename_family": "miatoll",
-  "status": "COMPATIBLE_HALIUM12_BASE_FOUND_NOT_FLASHABLE",
+  "status": "HALIUM12_BASE_AUDITED_RASSVET_INSTALLER_NOT_VALIDATED",
   "current_device_baseline": {
     "rom": "MIUI 14 Global V14.0.3.0.SJZMIXM",
-    "android_major": 12
-  },
-  "audited_halium_port": {
-    "source": "https://gitlab.com/ubports/porting/community-ports/android10/xiaomi-redmi-note-9-pro/xiaomi-miatoll",
-    "branch": "focal",
-    "halium_major": 10,
-    "required_stock_android_major": 10,
-    "kernel_branch": "halium-10.0-release",
-    "device_tree": "qcom/cust-atoll-ab.dtb",
-    "boot_image_header": 2
-  },
-  "mainline_bringup": {
-    "status": "KERNEL_BUILD_ONLY",
-    "flash_allowed": false,
-    "reason": "Kernel and DTB build success does not validate boot, display, touch, storage, modem, audio, camera, suspend, or recovery compatibility."
-  },
-  "release_gate": {
-    "flashable_zip_allowed": false,
-    "required": [
-      "Complete the Rassvet-branded rootfs integration build and verify all image checksums",
-      "Verify boot, dtbo, recovery and rootfs image metadata and sizes against the candidate installer config",
-      "Audit installer partition operations and confirm recovery behavior",
-      "Boot-test Rassvet image on joyeuse",
-      "Verify display, touch, storage, Wi-Fi, mobile data, calls, audio, cameras, Bluetooth, sensors, charging, suspend, reboot and recovery",
-      "Publish only after the device test and recovery path are confirmed"
-    ]
-  },
-  "safety": {
-    "do_not_flash_current_artifacts": true,
-    "do_not_erase_or_format_partitions": true,
-    "do_not_lock_bootloader": true
+    "android_major": 12,
+    "bootloader": "unlocked"
   },
   "halium12_candidate": {
     "source": "https://gitlab.com/zubozrout/xiaomi-miatoll",
@@ -49,8 +20,9 @@
     "kernel_source": "https://gitlab.com/zubozrout/kernel-xiaomi-sm6250",
     "kernel_branch": "halium-12.0-lineage",
     "halium_major": 12,
-    "installer_config": "ubports-installer/miatoll.yml",
+    "installer_config_path": "ubports-installer/miatoll.yml",
     "upstream_build_images": "https://xiaomi-miatoll-d6e59a.gitlab.io/latest/",
+    "upstream_image_urls_are_mutable": true,
     "tested_features": [
       "display",
       "GPU",
@@ -66,12 +38,42 @@
       "Bluetooth scanning",
       "ADB"
     ],
-    "untested_features": [
-      "voice calls",
-      "SMS",
-      "MMS",
-      "Bluetooth pairing"
+    "reported_or_unverified_features": [
+      "voice calls and VoLTE need independent verification on this device",
+      "SMS and MMS need independent verification",
+      "Bluetooth pairing needs independent verification"
     ],
-    "notes": "Candidate README explicitly says tested only on Redmi Note 9 Pro Global (joyeuse). Exact firmware baseline matches the recorded phone baseline."
+    "notes": "The upstream Halium 12 port is a candidate hardware base, not a Rassvet release. The recorded MIUI firmware baseline matches the tested firmware stated by the upstream maintainer."
+  },
+  "rassvet_integration": {
+    "status": "BRANDED_ROOTFS_BUNDLE_BUILT_NOT_DEVICE_TESTED",
+    "userspace_base": "Ubuntu Touch 24.04 (Noble)",
+    "branding_overlay_applied": true,
+    "installer_config_validated": false,
+    "raw_system_image_fit_verified": false,
+    "real_device_boot_test_passed": false,
+    "rollback_test_passed": false
+  },
+  "release_gate": {
+    "flashable_zip_allowed": false,
+    "installer_release_allowed": false,
+    "required": [
+      "Retrieve and review the exact Halium 12 installer config at the pinned source commit",
+      "Pin immutable download URLs and SHA-256 checksums for every installer payload",
+      "Verify raw rootfs image filesystem, byte size, and fit against the target logical partition",
+      "Validate the adapted installer YAML against the current UBports Installer v2 schema",
+      "Audit every destructive action and verify exact action order against the upstream Halium 12 installer",
+      "Run automated device-alias, firmware-baseline, checksum, URL-immutability, and partition-size checks",
+      "Perform a real-device installation and boot test on joyeuse",
+      "Verify recovery and rollback to the matching stock MIUI firmware",
+      "Test display, touch, storage, Wi-Fi, mobile data, calls, SMS, audio, cameras, Bluetooth, sensors, charging, suspend, and reboot"
+    ]
+  },
+  "safety": {
+    "do_not_flash_current_artifacts": true,
+    "do_not_erase_or_format_partitions_outside_a_validated_installer": true,
+    "do_not_lock_bootloader": true,
+    "userdata_wipe_requires_explicit_installer_confirmation": true,
+    "preserve_stock_miui_rollback_path": true
   }
 }
