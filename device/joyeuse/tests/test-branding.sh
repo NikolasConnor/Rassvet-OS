@@ -3,7 +3,9 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/rootfs/etc"
+mkdir -p "$TMP/rootfs/etc" "$TMP/rootfs/usr/bin"
+printf '#!/bin/sh\\nexit 0\\n' > "$TMP/rootfs/usr/bin/dconf"
+chmod +x "$TMP/rootfs/usr/bin/dconf"
 cat > "$TMP/rootfs/etc/os-release" <<'EOF'
 NAME="Ubuntu"
 VERSION="24.04 LTS (Noble Numbat)"
@@ -25,4 +27,6 @@ test -s "$TMP/rootfs/usr/share/rassvet/rassvet-mark.svg"
 test -s "$TMP/rootfs/usr/share/backgrounds/rassvet/rassvet-wallpaper.svg"
 grep -qx 'system-db:local' "$TMP/rootfs/etc/dconf/profile/user"
 grep -q "picture-uri='file:///usr/share/backgrounds/rassvet/rassvet-wallpaper.svg'" "$TMP/rootfs/etc/dconf/db/local.d/00-rassvet"
+test -s "$TMP/rootfs/etc/systemd/system/rassvet-dconf-update.service"
+test -L "$TMP/rootfs/etc/systemd/system/multi-user.target.wants/rassvet-dconf-update.service"
 echo "Rassvet branding tests passed."
