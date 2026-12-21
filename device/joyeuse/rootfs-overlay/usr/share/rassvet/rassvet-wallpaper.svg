@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 2400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151B18"/>
+      <stop offset=".58" stop-color="#29342E"/>
+      <stop offset="1" stop-color="#80664D"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8C99B"/>
+      <stop offset="1" stop-color="#C98E5B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="2400" fill="url(#sky)"/>
+  <circle cx="540" cy="1300" r="250" fill="url(#sun)" opacity=".94"/>
+  <path d="M0 1420 Q270 1280 540 1420 T1080 1420 V2400 H0Z" fill="#202923"/>
+  <path d="M0 1590 Q260 1470 540 1590 T1080 1590" fill="none" stroke="#D7B58A" stroke-width="3" opacity=".42"/>
+  <path d="M0 1700 Q270 1580 540 1700 T1080 1700" fill="none" stroke="#D7B58A" stroke-width="2" opacity=".26"/>
+  <path d="M0 1820 Q270 1700 540 1820 T1080 1820" fill="none" stroke="#D7B58A" stroke-width="2" opacity=".16"/>
+  <g fill="#F2E9D9" font-family="sans-serif">
+    <text x="84" y="230" font-size="30" letter-spacing="9" opacity=".7">МОБИЛЬНАЯ СИСТЕМА</text>
+    <text x="78" y="2110" font-size="112" font-weight="600" letter-spacing="2">РАССВЕТ</text>
+    <text x="86" y="2180" font-size="29" letter-spacing="7" opacity=".72">ОПЕРАЦИОННАЯ СИСТЕМА</text>
+    <text x="88" y="2290" font-size="24" letter-spacing="4" opacity=".55">0.1.0 ALPHA · JOYEUSE</text>
+  </g>
+</svg>
