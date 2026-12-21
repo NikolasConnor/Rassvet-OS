@@ -33,9 +33,9 @@ test -s ubuntu.img
 TARGET_SYSTEM_BYTES="${RASSVET_SYSTEM_PARTITION_BYTES:-4718592000}"
 RAW_IMAGE_BYTES="$(stat -c '%s' ubuntu.img)"
 FS_HEADER="$(sudo dumpe2fs -h ubuntu.img 2>/dev/null)"
-FS_BLOCK_SIZE="$(printf '%s\\n' "$FS_HEADER" | awk -F: '/^Block size:/ {gsub(/ /,"",$2); print $2}')"
-FS_BLOCK_COUNT="$(printf '%s\\n' "$FS_HEADER" | awk -F: '/^Block count:/ {gsub(/ /,"",$2); print $2}')"
-FS_UUID="$(printf '%s\\n' "$FS_HEADER" | awk -F: '/^Filesystem UUID:/ {sub(/^[ \\t]+/,"",$2); print $2}')"
+FS_BLOCK_SIZE="$(printf '%s\n' "$FS_HEADER" | awk -F: '/^Block size:/ {gsub(/ /,"",$2); print $2}')"
+FS_BLOCK_COUNT="$(printf '%s\n' "$FS_HEADER" | awk -F: '/^Block count:/ {gsub(/ /,"",$2); print $2}')"
+FS_UUID="$(printf '%s\n' "$FS_HEADER" | awk -F: '/^Filesystem UUID:/ {sub(/^[ \t]+/,"",$2); print $2}')"
 test -n "$FS_BLOCK_SIZE"
 test -n "$FS_BLOCK_COUNT"
 FS_BYTES="$((FS_BLOCK_SIZE * FS_BLOCK_COUNT))"
@@ -44,10 +44,10 @@ if (( RAW_IMAGE_BYTES > TARGET_SYSTEM_BYTES || FS_BYTES > TARGET_SYSTEM_BYTES ))
   echo "raw image: $RAW_IMAGE_BYTES bytes; filesystem: $FS_BYTES bytes; target: $TARGET_SYSTEM_BYTES bytes" >&2
   exit 1
 fi
-printf 'Raw image: %s bytes\\nFilesystem: %s bytes (%s x %s)\\nTarget system partition: %s bytes\\n' \
+printf 'Raw image: %s bytes\nFilesystem: %s bytes (%s x %s)\nTarget system partition: %s bytes\n' \
   "$RAW_IMAGE_BYTES" "$FS_BYTES" "$FS_BLOCK_COUNT" "$FS_BLOCK_SIZE" "$TARGET_SYSTEM_BYTES" \
   | tee IMAGE-METADATA.txt
-printf 'Filesystem UUID: %s\\n' "$FS_UUID" >> IMAGE-METADATA.txt
+printf 'Filesystem UUID: %s\n' "$FS_UUID" >> IMAGE-METADATA.txt
 
 file ubuntu.img | grep -qiE 'ext[234] filesystem|Linux.*filesystem'
 
