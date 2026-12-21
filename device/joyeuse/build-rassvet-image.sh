@@ -12,6 +12,7 @@ command -v dumpe2fs >/dev/null
 command -v mount >/dev/null
 command -v sha256sum >/dev/null
 command -v zip >/dev/null
+command -v unzip >/dev/null
 mkdir -p "$OUT"
 cd "$OUT"
 for image in boot.img dtbo.img recovery.img ubuntu.img.zst; do
