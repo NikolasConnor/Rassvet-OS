@@ -37,11 +37,13 @@ jobs:
           test -s dtbo.img
           test -s recovery.img
           test -s ubuntu-rassvet.img.zst
+          test -s IMAGE-METADATA.txt
+          grep -q 'Target system partition: 4718592000 bytes' IMAGE-METADATA.txt
           zstd --test ubuntu-rassvet.img.zst
           sha256sum --check SHA256SUMS
           grep -q "NOT CLEARED FOR FLASHING" BUILD-INFO.txt
           mkdir -p ../package
-          cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst             BUILD-INFO.txt SHA256SUMS ../package/
+          cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst             IMAGE-METADATA.txt BUILD-INFO.txt SHA256SUMS ../package/
           cd ../package
           tar -czf ../../rassvet-joyeuse-integration-alpha.tar.gz .
 
