@@ -10,6 +10,7 @@ $required = @(
     "dtbo.img",
     "recovery.img",
     "ubuntu-rassvet.img.zst",
+    "rassvet-system.zip",
     "IMAGE-METADATA.txt",
     "BUILD-INFO.txt",
     "SHA256SUMS"
@@ -67,6 +68,22 @@ if ($rawBytes -gt $targetBytes -or $fsBytes -gt $targetBytes) {
     throw "System image does not fit the audited target partition."
 }
 
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zipPath = Join-Path $root "rassvet-system.zip"
+$zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+try {
+    $entries = @($zip.Entries)
+    if ($entries.Count -ne 1 -or $entries[0].FullName -ne "system.img") {
+        throw "rassvet-system.zip must contain exactly one file named system.img."
+    }
+    if ([int64]$entries[0].Length -ne $rawBytes) {
+        throw "system.img size in ZIP does not match IMAGE-METADATA.txt."
+    }
+}
+finally {
+    $zip.Dispose()
+}
+
 $buildInfo = Get-Content -LiteralPath (Join-Path $root "BUILD-INFO.txt") -Raw
 if ($buildInfo -notmatch 'Рассвет ОС|Rassvet OS') {
     throw "Build information does not identify Rassvet OS."
@@ -92,5 +109,6 @@ Write-Host "PASS - $checked SHA-256 entries verified." -ForegroundColor Green
 Write-Host ("Raw image: {0:N0} bytes" -f $rawBytes)
 Write-Host ("Filesystem: {0:N0} bytes" -f $fsBytes)
 Write-Host ("Target partition: {0:N0} bytes" -f $targetBytes)
+Write-Host "Installer payload ZIP: PASS (system.img entry and size verified)" -ForegroundColor Green
 Write-Host ""
 Write-Host "BLOCKED FOR FLASHING: this script only validates the bundle. It does not validate the device installer, partition actions, boot, or rollback." -ForegroundColor Yellow
