@@ -22,10 +22,10 @@ for image in boot.img dtbo.img recovery.img ubuntu.img.zst; do
 done
 # Preserve exact upstream inputs before ubuntu.img.zst is replaced by the branded image.
 {
-  printf 'Source base URL: %s\\n' "$BASE_URL"
+  printf 'Source base URL: %s\n' "$BASE_URL"
   for image in boot.img dtbo.img recovery.img ubuntu.img.zst; do
     hash="$(sha256sum "$image" | awk '{print $1}')"
-    printf '%s  %s  %s/%s\\n' "$hash" "$image" "$BASE_URL" "$image"
+    printf '%s  %s  %s/%s\n' "$hash" "$image" "$BASE_URL" "$image"
   done
 } > SOURCE-METADATA.txt
 zstd --test ubuntu.img.zst
