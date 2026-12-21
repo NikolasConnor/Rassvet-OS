@@ -26,15 +26,22 @@ References:
 - UBports Installer v2 miatoll configuration: https://github.com/ubports/installer-configs/blob/master/v2/devices/miatoll.yml
 - Halium install documentation: https://docs.ubports.com/en/latest/porting/build_and_boot/Halium_install.html
 
+## Dynamic-partition constraint
+
+The AOSP fastbootd specification confirms that logical partitions are handled by userspace fastboot, not ordinary bootloader fastboot. It defines `reboot fastboot`, `getvar is-userspace`, logical-partition resize/delete, and `flash <partition> <file>` operations in fastbootd. Therefore a direct write to logical `system` must occur only after a confirmed transition to fastbootd; a plain bootloader fastboot connection is not sufficient.
+
+Reference: https://source.android.com/docs/core/architecture/bootloader/fastbootd
+
 ## Candidate installation flow (not yet approved)
 
 1. Confirm the connected product is `joyeuse` (not merely another `miatoll` alias) and confirm the required MIUI 14 Global Android 12 firmware.
 2. Download all payloads from immutable release URLs and verify SHA-256 before touching the device.
 3. Enter bootloader and install only the pinned, audited boot/recovery/dtbo payloads.
 4. Enter fastbootd for logical-partition operations.
-5. Apply the exact Android-to-Halium logical-partition migration from the pinned Halium 12 source: remove `product` only if the pinned source requires it, then resize `system` to the audited 4,718,592,000-byte target.
-6. Install the Rassvet ext4 system image into logical `system` using `fastboot:flash`, but only after proving that the decompressed image is the correct bootable system payload expected by this port.
-7. Reboot through the recovery/boot path required by the pinned Halium 12 port and verify first boot.
+5. Confirm `getvar is-userspace=yes` in fastbootd before any logical-partition operation.
+6. Apply the exact Android-to-Halium logical-partition migration from the pinned Halium 12 source: remove `product` only if the pinned source requires it, then resize `system` to the audited 4,718,592,000-byte target.
+7. Install the Rassvet ext4 system image into logical `system` using `fastboot:flash`, but only after proving that the decompressed image is the correct bootable system payload expected by this port.
+8. Reboot through the recovery/boot path required by the pinned Halium 12 port and verify first boot.
 
 This is a candidate architecture, not an executable sequence. In particular, steps 3–7 must be checked against the exact pinned source and tested on a recoverable device before an installer configuration is published.
 
