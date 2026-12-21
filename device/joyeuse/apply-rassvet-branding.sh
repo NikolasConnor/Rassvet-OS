@@ -9,6 +9,25 @@ install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/etc/rassvet-release" "$ROOTFS/etc
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/brand.json" "$ROOTFS/usr/share/rassvet/brand.json"
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/rassvet-mark.svg" "$ROOTFS/usr/share/rassvet/rassvet-mark.svg"
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/IDENTITY.txt" "$ROOTFS/usr/share/rassvet/IDENTITY.txt"
+install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/rassvet-wallpaper.svg" "$ROOTFS/usr/share/backgrounds/rassvet/rassvet-wallpaper.svg"
+
+# Give the first user session a Rassvet wallpaper without replacing Lomiri itself.
+mkdir -p "$ROOTFS/etc/dconf/profile" "$ROOTFS/etc/dconf/db/local.d"
+if [ ! -f "$ROOTFS/etc/dconf/profile/user" ]; then
+  printf '%s\\n' 'user-db:user' > "$ROOTFS/etc/dconf/profile/user"
+fi
+if ! grep -qx 'system-db:local' "$ROOTFS/etc/dconf/profile/user"; then
+  printf '%s\\n' 'system-db:local' >> "$ROOTFS/etc/dconf/profile/user"
+fi
+cat > "$ROOTFS/etc/dconf/db/local.d/00-rassvet" <<'EOF'
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/rassvet/rassvet-wallpaper.svg'
+picture-uri-dark='file:///usr/share/backgrounds/rassvet/rassvet-wallpaper.svg'
+picture-options='zoom'
+EOF
+if command -v dconf >/dev/null 2>&1; then
+  dconf update --system "$ROOTFS/etc/dconf/db" 2>/dev/null || chroot "$ROOTFS" dconf update
+fi
 awk -v name='NAME="Рассвет ОС"' -v pretty="PRETTY_NAME=\\"Рассвет ОС $VERSION (Ubuntu Touch 24.04 / Halium 12)\\"" -v version="VERSION=\\"Рассвет ОС $VERSION\\"" '
   /^NAME=/ { print name; seen_name=1; next }
   /^PRETTY_NAME=/ { print pretty; seen_pretty=1; next }
