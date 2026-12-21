@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOTFS="\${1:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
-VERSION="\${2:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
-DEVICE_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+ROOTFS="${1:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
+VERSION="${2:?Usage: apply-rassvet-branding.sh ROOTFS VERSION}"
+DEVICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 test -d "$ROOTFS/etc"
 test -f "$ROOTFS/etc/os-release"
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/etc/rassvet-release" "$ROOTFS/etc/rassvet-release"
