@@ -1,0 +1,42 @@
+# Rassvet installer — joyeuse
+
+Status: **NOT READY TO FLASH**.
+
+This directory documents the installer contract. Do not publish an OrangeFox ZIP or a UBports Installer configuration until every requirement below is met.
+
+## Device baseline
+
+- Device: Xiaomi Redmi Note 9 Pro Global (`joyeuse`, `miatoll` family)
+- Required firmware: MIUI 14 Global `V14.0.3.0.SJZMIXM` (Android 12)
+- Bootloader: unlocked
+- Recovery currently used by the owner: OrangeFox for miatoll
+
+## Correct installation model
+
+The audited Halium 12 port uses the UBports Installer / fastbootd flow. It is not an OrangeFox recovery ZIP workflow. Its Android-to-Halium migration requires a userdata wipe because MIUI userdata encryption is incompatible with the target layout. The installer also changes logical partition sizing in `super`.
+
+The existing Rassvet integration artifact is **not** an installer:
+- `boot.img`, `dtbo.img`, and `recovery.img` are bundled;
+- the Rassvet root filesystem is currently stored as `ubuntu-rassvet.img.zst`;
+- the archive has no installer config, no OTA metadata, and no supported recovery updater;
+- the current bundle must not be flashed.
+
+## Requirements before publishing an installer
+
+1. Pin the exact Halium 12 source commit and all image URLs.
+2. Build a Rassvet-branded system image and publish it at a stable HTTPS URL.
+3. Publish SHA-256 checksums for every downloaded image.
+4. Validate image type, filesystem integrity, uncompressed byte size, and fit against the target logical partition.
+5. Port the upstream device installer config without changing unverified partition operations.
+6. Make the destructive userdata wipe an explicit, visible installer option with a clear warning.
+7. Validate the YAML against the current UBports Installer v2 schema.
+8. Run automated checks for model alias, firmware baseline, download URLs, checksums, action order, and partition sizes.
+9. Keep `flashable_zip_allowed` false until a real-device boot test and recovery/rollback test pass.
+
+## Safety invariants
+
+- Never lock the bootloader.
+- Never erase or format partitions outside the audited installer sequence.
+- Never ship placeholder checksums or mutable `latest` URLs in a release config.
+- Never label a package flashable based only on a successful CI build.
+- Preserve a clear route back to the matching stock MIUI firmware before any destructive installation.
