@@ -49,6 +49,9 @@ jobs:
           test -s rassvet-system.zip
           unzip -t rassvet-system.zip
           test "$(unzip -Z1 rassvet-system.zip)" = "system.img"
+          test -s SOURCE-METADATA.txt
+          grep -q 'Source base URL: https://' SOURCE-METADATA.txt
+          test "$(grep -Ec '^[0-9a-f]{64}  (boot.img|dtbo.img|recovery.img|ubuntu.img.zst)  https://' SOURCE-METADATA.txt)" -eq 4
           test -s IMAGE-METADATA.txt
           grep -q 'Target system partition: 4718592000 bytes' IMAGE-METADATA.txt
           zstd --test ubuntu-rassvet.img.zst
@@ -56,7 +59,7 @@ jobs:
           grep -q "Human-facing OS identity: Рассвет ОС" BUILD-INFO.txt
           grep -q "NOT CLEARED FOR FLASHING" BUILD-INFO.txt
           mkdir -p ../package
-          cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst rassvet-system.zip IMAGE-METADATA.txt BUILD-INFO.txt SHA256SUMS ../package/
+          cp boot.img dtbo.img recovery.img ubuntu-rassvet.img.zst rassvet-system.zip IMAGE-METADATA.txt SOURCE-METADATA.txt BUILD-INFO.txt SHA256SUMS ../package/
           cd ../package
           find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum --check SHA256SUMS
