@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/rootfs/etc"
+cat > "$TMP/rootfs/etc/os-release" <<'EOF'
+NAME="Ubuntu"
+VERSION="24.04 LTS (Noble Numbat)"
+ID=ubuntu
+ID_LIKE=debian
+VERSION_ID="24.04"
+PRETTY_NAME="Ubuntu 24.04 LTS"
+UBUNTU_CODENAME=noble
+EOF
+"$ROOT/device/joyeuse/apply-rassvet-branding.sh" "$TMP/rootfs" "0.1.0-alpha"
+grep -Fx 'NAME="Рассвет ОС"' "$TMP/rootfs/etc/os-release"
+grep -Fx 'PRETTY_NAME="Рассвет ОС 0.1.0-alpha (Ubuntu Touch 24.04 / Halium 12)"' "$TMP/rootfs/etc/os-release"
+grep -Fx 'ID=ubuntu' "$TMP/rootfs/etc/os-release"
+grep -Fx 'ID_LIKE=debian' "$TMP/rootfs/etc/os-release"
+grep -Fx 'UBUNTU_CODENAME=noble' "$TMP/rootfs/etc/os-release"
+grep -q '^Рассвет ОС 0.1.0-alpha$' "$TMP/rootfs/etc/issue"
+test -x "$TMP/rootfs/usr/local/bin/rassvet-about"
+test -s "$TMP/rootfs/usr/share/rassvet/rassvet-mark.svg"
+echo "Rassvet branding tests passed."
