@@ -67,6 +67,12 @@ The recorded size fits arithmetically, but that alone does not prove:
 - fastbootd on this device accepts and correctly boots the image;
 - the boot/recovery/dtbo images are a mutually compatible set.
 
+## Manual-install prerequisite
+
+UBports' port-finalization guide explicitly requires installing the prepared boot/recovery/system components manually in their correct locations, confirming that the port boots and works, and only then preparing and testing an installer config. This project has not passed that prerequisite on `joyeuse`; the installer remains blocked regardless of whether the YAML is syntactically valid.
+
+Reference: https://docs.ubports.com/de/latest/porting/finalize/
+
 ## Required engineering checks before writing installer YAML
 
 - Retrieve and pin the exact Halium 12 installer source and all payload source revisions.
