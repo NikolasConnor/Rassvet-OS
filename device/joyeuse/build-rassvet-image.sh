@@ -54,7 +54,7 @@ sync
 cleanup
 trap - EXIT
 sudo e2fsck -fn ubuntu.img
-zstd --threads=0 --ultra -19 --force ubuntu.img -o ubuntu-rassvet.img.zst
+zstd --threads=0 -12 --force ubuntu.img -o ubuntu-rassvet.img.zst
 rm -rf rootfs
 rm -f ubuntu.img
 cat > BUILD-INFO.txt <<EOF
