@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/rootfs/etc"
@@ -13,7 +13,7 @@ VERSION_ID="24.04"
 PRETTY_NAME="Ubuntu 24.04 LTS"
 UBUNTU_CODENAME=noble
 EOF
-"$ROOT/device/joyeuse/apply-rassvet-branding.sh" "$TMP/rootfs" "0.1.0-alpha"
+bash "$ROOT/device/joyeuse/apply-rassvet-branding.sh" "$TMP/rootfs" "0.1.0-alpha"
 grep -Fx 'NAME="Рассвет ОС"' "$TMP/rootfs/etc/os-release"
 grep -Fx 'PRETTY_NAME="Рассвет ОС 0.1.0-alpha (Ubuntu Touch 24.04 / Halium 12)"' "$TMP/rootfs/etc/os-release"
 grep -Fx 'ID=ubuntu' "$TMP/rootfs/etc/os-release"
