@@ -3,6 +3,15 @@
 Date: 2026-12-21
 Status: **DESIGN ONLY — NOT FLASHABLE**
 
+## Verified installer runtime behavior
+
+Inspection of the UBports Installer 0.11.2 source confirms:
+- `systemimage:install` calls the systemimage API, fetches the selected channel/device `index.json`, downloads OTA payloads and signatures, then writes an `ubuntu_command` for recovery. It is not a local-image flashing action.
+- `fastboot:flash` takes a local cached file path and calls the fastboot client to flash the named partition.
+- `core:unpack` delegates archive extraction to the bundled `7zip-min` package (`^1.4.5`). The upstream 7zip-min 1.4.x documentation lists ZIP, gzip, bzip2, tar, etc., but not standalone Zstandard `.zst` streams. Therefore the existing `.zst` payload must not be passed directly to `core:unpack`.
+
+To remove this format mismatch, the device build now additionally creates `rassvet-system.zip`, containing one uncompressed ext4 image entry named `system.img`. The build workflow checks the ZIP structure, and the Windows preflight checks its entry name and uncompressed size. This is packaging work only; it has not yet been run in CI or tested by the Installer app.
+
 ## Decision under evaluation
 
 Prefer a Rassvet-owned, direct-image installation path using the UBports Installer v2 `fastboot:flash` action, rather than `systemimage:install`.
@@ -36,6 +45,8 @@ The currently published integration bundle records:
 - target logical system partition: 4,718,592,000 bytes;
 - compressed payload: `ubuntu-rassvet.img.zst`.
 
+The updated build pipeline is intended to add `rassvet-system.zip` with a single `system.img` entry. That ZIP does not exist in the already-downloaded artifact; it will appear only after a successful new build.
+
 The recorded size fits arithmetically, but that alone does not prove:
 - the compressed stream decompresses to the recorded bytes;
 - the ext4 filesystem is clean and mountable;
@@ -48,8 +59,9 @@ The recorded size fits arithmetically, but that alone does not prove:
 - Retrieve and pin the exact Halium 12 installer source and all payload source revisions.
 - Verify the exact source image format and inspect its filesystem contents.
 - Verify the decompressed byte count, ext4 metadata, filesystem check, and free-space requirements.
-- Verify the supported decompression path in the actual UBports Installer runtime. Do not assume `core:unpack` accepts Zstandard without a test.
+- Verify the ZIP extraction path in the actual UBports Installer runtime; the old `.zst` file is retained for audit/reproducibility but is not the installer download payload.
 - Verify `fastboot:flash system` is executed in fastbootd and can handle this image size on miatoll.
+- Confirm that the upstream `ubuntu.img` is the intended complete Ubuntu Touch system/rootfs image for the logical `system` partition, not an Android `system.img` or a userdata rootfs image. Do not infer this from the filename alone.
 - Confirm whether the pinned installer requires deleting `product` before resizing `system`; do not infer this from a different miatoll config or Android 10 port.
 - Validate the final YAML against the UBports Installer v2 schema and run its download/checksum checks.
 - Test installer logic in a no-device/dry-run harness wherever possible.
