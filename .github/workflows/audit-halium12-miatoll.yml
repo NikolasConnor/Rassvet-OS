@@ -24,7 +24,11 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p audit
-          git clone --depth 1 --branch halium-12.0 https://gitlab.com/zubozrout/xiaomi-miatoll.git candidate
+          git init candidate
+          git -C candidate remote add origin https://gitlab.com/zubozrout/xiaomi-miatoll.git
+          git -C candidate fetch --depth 1 origin 72a1757ad296cb4b871f90aa9342c39be397f600
+          git -C candidate checkout --detach FETCH_HEAD
+          test "$(git -C candidate rev-parse HEAD)" = "72a1757ad296cb4b871f90aa9342c39be397f600"
           git -C candidate rev-parse HEAD | tee audit/CANDIDATE_COMMIT.txt
           git -C candidate remote -v > audit/REMOTES.txt
           find candidate -maxdepth 3 -type f -not -path '*/.git/*' | sort > audit/FILE_INDEX.txt
