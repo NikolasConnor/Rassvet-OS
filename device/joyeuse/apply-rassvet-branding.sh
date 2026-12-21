@@ -11,13 +11,13 @@ install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/rassvet-mark.sv
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/IDENTITY.txt" "$ROOTFS/usr/share/rassvet/IDENTITY.txt"
 install -D -m 0644 "$DEVICE_DIR/rootfs-overlay/usr/share/rassvet/rassvet-wallpaper.svg" "$ROOTFS/usr/share/backgrounds/rassvet/rassvet-wallpaper.svg"
 
-# Give the first user session a Rassvet wallpaper without replacing Lomiri itself.
+# Give the first user session a Rassvet wallpaper without replacing Lomiri.
 mkdir -p "$ROOTFS/etc/dconf/profile" "$ROOTFS/etc/dconf/db/local.d"
 if [ ! -f "$ROOTFS/etc/dconf/profile/user" ]; then
-  printf '%s\\n' 'user-db:user' > "$ROOTFS/etc/dconf/profile/user"
+  printf '%s\n' 'user-db:user' > "$ROOTFS/etc/dconf/profile/user"
 fi
 if ! grep -qx 'system-db:local' "$ROOTFS/etc/dconf/profile/user"; then
-  printf '%s\\n' 'system-db:local' >> "$ROOTFS/etc/dconf/profile/user"
+  printf '%s\n' 'system-db:local' >> "$ROOTFS/etc/dconf/profile/user"
 fi
 cat > "$ROOTFS/etc/dconf/db/local.d/00-rassvet" <<'EOF'
 [org/gnome/desktop/background]
@@ -28,7 +28,11 @@ EOF
 if [ -x "$ROOTFS/usr/bin/dconf" ]; then
   chroot "$ROOTFS" /usr/bin/dconf update
 fi
-awk -v name='NAME="Рассвет ОС"' -v pretty="PRETTY_NAME=\\"Рассвет ОС $VERSION (Ubuntu Touch 24.04 / Halium 12)\\"" -v version="VERSION=\\"Рассвет ОС $VERSION\\"" '
+
+# Preserve Ubuntu's machine-readable ID for Halium and package compatibility.
+awk -v name='NAME="Рассвет ОС"' \
+    -v pretty='PRETTY_NAME="Рассвет ОС '"$VERSION"' (Ubuntu Touch 24.04 / Halium 12)"' \
+    -v version='VERSION="Рассвет ОС '"$VERSION"'"' '
   /^NAME=/ { print name; seen_name=1; next }
   /^PRETTY_NAME=/ { print pretty; seen_pretty=1; next }
   /^VERSION=/ { print version; seen_version=1; next }
@@ -38,7 +42,7 @@ awk -v name='NAME="Рассвет ОС"' -v pretty="PRETTY_NAME=\\"Рассве�
 cat "$ROOTFS/etc/os-release.rassvet" > "$ROOTFS/etc/os-release"
 rm "$ROOTFS/etc/os-release.rassvet"
 if [ -f "$ROOTFS/etc/lsb-release" ]; then
-  awk -v desc="DISTRIB_DESCRIPTION=\\"Рассвет ОС $VERSION\\"" '
+  awk -v desc='DISTRIB_DESCRIPTION="Рассвет ОС '"$VERSION"'"' '
     /^DISTRIB_DESCRIPTION=/ { print desc; seen=1; next }
     { print }
     END { if (!seen) print desc }
