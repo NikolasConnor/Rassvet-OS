@@ -26,6 +26,12 @@ References:
 - UBports Installer v2 miatoll configuration: https://github.com/ubports/installer-configs/blob/master/v2/devices/miatoll.yml
 - Halium install documentation: https://docs.ubports.com/en/latest/porting/build_and_boot/Halium_install.html
 
+## Image-to-partition mapping
+
+UBports' standalone-kernel documentation states that `system.img` and `rootfs.img` can represent the same Ubuntu Touch rootfs payload: when the boot image includes the `systempart` kernel command-line parameter, the image belongs in the logical `system` partition; without it, the rootfs image is placed on userdata as `/data/ubuntu.img`. The current Rassvet build assumes the system-partition layout and checks the image against the 4,718,592,000-byte `system` target, but the actual bundled `boot.img` command line has not yet been extracted and verified. This is a hard gate: inspect the exact boot image and confirm `systempart` before authorizing a `system` flash.
+
+Reference: https://docs.ubports.com/porting/build_and_boot/standalone_kernel_build.html
+
 ## Dynamic-partition constraint
 
 The AOSP fastbootd specification confirms that logical partitions are handled by userspace fastboot, not ordinary bootloader fastboot. It defines `reboot fastboot`, `getvar is-userspace`, logical-partition resize/delete, and `flash <partition> <file>` operations in fastbootd. Therefore a direct write to logical `system` must occur only after a confirmed transition to fastbootd; a plain bootloader fastboot connection is not sufficient.
@@ -68,7 +74,8 @@ The recorded size fits arithmetically, but that alone does not prove:
 - Verify the decompressed byte count, ext4 metadata, filesystem check, and free-space requirements.
 - Verify the ZIP extraction path in the actual UBports Installer runtime; the old `.zst` file is retained for audit/reproducibility but is not the installer download payload.
 - Verify `fastboot:flash system` is executed in fastbootd and can handle this image size on miatoll.
-- Confirm that the upstream `ubuntu.img` is the intended complete Ubuntu Touch system/rootfs image for the logical `system` partition, not an Android `system.img` or a userdata rootfs image. Do not infer this from the filename alone.
+- Extract the exact bundled `boot.img` and confirm its kernel command line includes the `systempart` argument pointing to the device's system partition.
+- Confirm that the upstream `ubuntu.img` is the intended complete Ubuntu Touch rootfs image for the logical `system` partition, not an Android `system.img` or a userdata rootfs image. Do not infer this from the filename alone.
 - Confirm whether the pinned installer requires deleting `product` before resizing `system`; do not infer this from a different miatoll config or Android 10 port.
 - Validate the final YAML against the UBports Installer v2 schema and run its download/checksum checks.
 - Test installer logic in a no-device/dry-run harness wherever possible.
