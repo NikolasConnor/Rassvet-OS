@@ -9,6 +9,8 @@ on:
       - "device/joyeuse/apply-rassvet-branding.sh"
       - "device/joyeuse/rootfs-overlay/**"
       - "device/joyeuse/tests/**"
+      - "device/joyeuse/installer/**"
+      - "docs/RASSVET_JOYEUSE_INSTALLER_DESIGN.md"
       - ".github/workflows/build-rassvet-joyeuse.yml"
 
 concurrency:
@@ -56,6 +58,7 @@ jobs:
           grep -q 'Target system partition: 4718592000 bytes' IMAGE-METADATA.txt
           zstd --test ubuntu-rassvet.img.zst
           sha256sum --check SHA256SUMS
+          pwsh -NoLogo -NoProfile -File ../../device/joyeuse/installer/Test-RassvetBundle.ps1 .
           grep -q "Human-facing OS identity: Рассвет ОС" BUILD-INFO.txt
           grep -q "NOT CLEARED FOR FLASHING" BUILD-INFO.txt
           mkdir -p ../package
